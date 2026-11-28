@@ -22,7 +22,7 @@ const META: Record<string, { label: string; cls: string }> = {
 export default function HistoryBoard() {
   const supabase = useMemo(() => createClient(), []);
   const [logs, setLogs] = useState<Log[]>([]);
-  const [appts, setAppts] = useState<Map<string, { service_name: string | null; staff_id: string | null }>>(new Map());
+  const [appts, setAppts] = useState<Map<string, { service_name: string | null; staff_id: string | null; note: string | null }>>(new Map());
   const [staff, setStaff] = useState<Map<string, { name: string; color: string | null }>>(new Map());
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | "moved" | "cancelled">("all");
@@ -43,8 +43,8 @@ export default function HistoryBoard() {
     // メニュー名・担当色を出すため、対象予約をまとめて取得
     const ids = Array.from(new Set(ls.map((l) => l.appointment_id).filter((x): x is string => !!x)));
     if (ids.length) {
-      const { data: apRows } = await supabase.from("appointments").select("id, service_name, staff_id").in("id", ids);
-      setAppts(new Map((apRows ?? []).map((a) => [a.id as string, { service_name: (a.service_name as string) ?? null, staff_id: (a.staff_id as string) ?? null }])));
+      const { data: apRows } = await supabase.from("appointments").select("id, service_name, staff_id, note").in("id", ids);
+      setAppts(new Map((apRows ?? []).map((a) => [a.id as string, { service_name: (a.service_name as string) ?? null, staff_id: (a.staff_id as string) ?? null, note: (a.note as string) ?? null }])));
     } else {
       setAppts(new Map());
     }
@@ -94,6 +94,7 @@ export default function HistoryBoard() {
               const ap = l.appointment_id ? appts.get(l.appointment_id) : null;
               const st = ap?.staff_id ? staff.get(ap.staff_id) : null;
               const menu = ap?.service_name ? ap.service_name.replace(/全身通電/g, "全通") : null;
+              const parentTsuden = /全身通電[（(]保護者|保護者[）)]/.test(ap?.note || "");
               // 「… / 担当名」で終わる detail は担当名を分離して色付け表示にする
               let detailText = l.detail || "";
               let staffName: string | null = null;
@@ -107,6 +108,9 @@ export default function HistoryBoard() {
                 <li key={l.id} className="flex items-center gap-2 px-3 py-2">
                   <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold ${m.cls}`}>{m.label}</span>
                   <span className="shrink-0 text-sm font-bold text-slate-800">{l.patient_name || "（未登録）"}</span>
+                  {parentTsuden && (
+                    <span title="保護者・全身通電オプション" className="shrink-0 rounded bg-slate-100 px-0.5 text-[11px] leading-none">⚡️</span>
+                  )}
                   <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[12px] text-slate-500">
                     <span className="shrink-0 whitespace-nowrap">{detailText}</span>
                     {staffName && (
