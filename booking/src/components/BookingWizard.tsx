@@ -1558,16 +1558,22 @@ export default function BookingWizard() {
                   {parentTsudenEligible && (
                     <div>
                       <div className="mb-1 text-[11px] text-slate-400">オプション</div>
-                      <label className="flex cursor-pointer gap-2.5 rounded-xl border p-2.5 transition active:opacity-90" style={{ borderColor: parentTsuden ? GOLD : "#e2e8f0", background: parentTsuden ? "#fffdf5" : "#fff" }}>
-                        <input
-                          type="checkbox"
-                          checked={parentTsuden}
-                          onChange={(e) => setParentTsuden(e.target.checked)}
-                          className="mt-0.5 h-5 w-5 shrink-0 accent-amber-500"
-                        />
+                      <label className="flex cursor-pointer items-center gap-3 rounded-xl border p-2.5 transition active:opacity-90" style={{ borderColor: parentTsuden ? GOLD : "#e2e8f0", background: parentTsuden ? "#fffdf5" : "#fff" }}>
+                        {/* 本体は隠し、見た目は自前。未チェックでも薄い✓が透けて見える */}
+                        <input type="checkbox" checked={parentTsuden} onChange={(e) => setParentTsuden(e.target.checked)} className="sr-only" />
+                        <span
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 text-[17px] font-black leading-none"
+                          style={{ borderColor: parentTsuden ? GOLD : "#cbd5e1", background: parentTsuden ? GOLD : "#fff", color: parentTsuden ? "#fff" : "#cbd5e1" }}
+                          aria-hidden
+                        >
+                          ✓
+                        </span>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                            <span className="text-[13px] font-bold text-slate-800">学生のお子さまの保護者限定｜全身通電20分</span>
+                            <span className="text-[13px] font-bold">
+                              <span style={{ color: "#dc2626" }}>学生のお子さまの保護者様限定</span>
+                              <span className="text-slate-800">｜全身通電20分</span>
+                            </span>
                             <span className="text-[11px] font-bold text-slate-400 line-through">¥{PARENT_TSUDEN_LIST.toLocaleString()}</span>
                             <span className="rounded-md px-1.5 py-0.5 text-[11px] font-bold text-white" style={{ background: GOLD }}>＋¥{PARENT_TSUDEN_PRICE.toLocaleString()}</span>
                           </div>
