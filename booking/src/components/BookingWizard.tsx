@@ -308,8 +308,9 @@ export default function BookingWizard() {
   // 親御さん向け「全身通電20分」オプションを表示するメニュー：
   // 施術30分／施術30分＋全身通電20分／施術60分／体幹教室
   const parentMenuName = `${service?.name ?? ""} ${service?.patient_name ?? ""}`;
-  const parentTsudenEligible = !!service && (
+  const parentTsudenEligible = !!service && !isPersonal && service.category !== "川西整体院" && (
     /体幹/.test(parentMenuName) ||
+    /はじめて|初めて|初診/.test(parentMenuName) || // 初めての方（50分）など初回メニューも対象
     (/施術/.test(parentMenuName) && /(30|60|３０|６０)\s*分/.test(parentMenuName))
   );
   const parentAddOn = parentTsuden && parentTsudenEligible ? PARENT_TSUDEN_PRICE : 0; // 表示料金に加算する額
