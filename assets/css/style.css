@@ -2654,3 +2654,169 @@ body.is-modal-open { overflow: hidden; }
 .case-panel__head { display: block; padding: 0; cursor: default; }
 .case-panel .case__lead { margin-block-start: clamp(12px, 3.4vw, 16px); }
 .case-panel .case__detail { margin-inline: 0; padding: 0; padding-block-start: clamp(16px, 4vw, 22px); margin-block-start: clamp(16px, 4vw, 22px); }
+
+/* =========================================================================
+   RENEWAL 2026-11 — new components
+   (hero subtitle, symptom list, 4 reasons, philosophy, merged flow,
+    visiting-environment, patient voices, FAQ, payment line, ghost button)
+   ========================================================================= */
+
+/* --- Hero subtitle --- */
+.hero__subtitle {
+  margin: 0.7em 0 0;
+  font-size: clamp(0.98rem, 4.2vw, 1.3rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.94);
+  text-shadow: 0 1px 14px rgba(0,0,0,0.3);
+}
+
+/* --- Symptom lists (SEO symptom names) --- */
+.symlist { display: grid; gap: clamp(18px, 4vw, 26px); margin-block-start: clamp(22px, 5vw, 34px); }
+.symlist__group {
+  background: #fff; border: 1px solid var(--line); border-radius: 16px;
+  padding: clamp(18px, 4.5vw, 26px);
+}
+.symlist__h {
+  font-size: clamp(0.92rem, 3.6vw, 1.05rem); font-weight: 700; color: var(--field);
+  letter-spacing: 0.04em; margin: 0 0 0.85em; padding-inline-start: 0.7em;
+  border-inline-start: 4px solid var(--field);
+}
+.symlist__tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+.symlist__tags li {
+  font-size: clamp(0.82rem, 3.2vw, 0.95rem); font-weight: 600; color: var(--ink-soft);
+  background: var(--paper); border: 1px solid var(--line);
+  border-radius: 999px; padding: 0.42em 0.95em; letter-spacing: 0.02em;
+}
+@media (min-width: 760px) { .symlist { grid-template-columns: 1fr 1fr; } }
+
+/* --- 選ばれる4つの理由 --- */
+.section--reasons { background: var(--paper); }
+.reasons { list-style: none; margin: clamp(26px,6vw,44px) 0 0; padding: 0; display: grid; gap: clamp(22px, 5vw, 40px); }
+.reason {
+  background: #fff; border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 14px 40px -28px rgba(14,39,68,0.4);
+}
+.reason__media { margin: 0; aspect-ratio: 16 / 10; overflow: hidden; background: var(--paper-2); }
+.reason__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.reason__body { padding: clamp(20px, 5vw, 30px); position: relative; }
+.reason__no {
+  display: inline-block; font-family: var(--serif); font-weight: 600;
+  font-size: clamp(1.5rem, 7vw, 2rem); color: var(--field);
+  line-height: 1; letter-spacing: 0.04em;
+}
+.reason__no::after { content: ""; display: inline-block; width: 30px; height: 2px; background: var(--accent); margin-inline-start: 12px; vertical-align: middle; }
+.reason__title { font-size: clamp(1.12rem, 4.8vw, 1.45rem); font-weight: 700; color: var(--ink); line-height: 1.5; margin: 0.5em 0 0.6em; letter-spacing: 0.02em; }
+.reason__text { font-size: clamp(0.92rem, 3.7vw, 1rem); line-height: 1.95; color: var(--ink-soft); margin: 0; }
+.reason__note {
+  font-size: clamp(0.88rem, 3.5vw, 0.97rem); line-height: 1.85; color: var(--ink);
+  margin: 1em 0 0; padding: 0.9em 1.1em; background: var(--paper);
+  border-radius: 12px; border-inline-start: 4px solid var(--accent); font-weight: 500;
+}
+@media (min-width: 880px) {
+  .reason { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+  .reason__media { aspect-ratio: auto; min-height: 100%; }
+  .reason:nth-child(even) .reason__media { order: 2; }
+}
+
+/* --- 治療理念 --- */
+.statement__line--xl { font-family: var(--serif); font-size: clamp(2rem, 9vw, 3.4rem); font-weight: 500; line-height: 1.5; letter-spacing: 0.04em; }
+.philosophy__text { max-width: 36em; margin: clamp(26px,6vw,40px) auto 0; }
+.philosophy__text p { font-size: clamp(0.95rem, 3.8vw, 1.05rem); line-height: 2; color: var(--ink-soft); margin: 0; text-align: left; }
+
+/* --- Merged flow subsections (見極める / 施術する) --- */
+.flow-sub { margin-block-start: clamp(34px, 8vw, 60px); }
+.flow-sub__head { text-align: center; margin-block-end: clamp(18px, 4.5vw, 28px); }
+.flow-sub__step {
+  display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.22em;
+  color: var(--field); background: rgba(26,79,156,0.08); border: 1px solid rgba(26,79,156,0.2);
+  border-radius: 999px; padding: 0.4em 1em; margin-block-end: 0.9em;
+}
+.flow-sub__h { font-size: clamp(1.4rem, 6.4vw, 2rem); font-weight: 600; color: var(--ink); letter-spacing: 0.06em; margin: 0; }
+.flow-sub__lead { font-size: clamp(0.9rem, 3.6vw, 1rem); color: var(--ink-mute); margin: 0.6em 0 0; }
+
+/* --- 通院環境 --- */
+.envgrid { list-style: none; margin: clamp(24px,6vw,40px) 0 0; padding: 0; display: grid; gap: clamp(16px, 4vw, 24px); }
+.envcard { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: clamp(22px, 5vw, 30px); text-align: center; }
+.envcard__ico { display: inline-flex; width: clamp(48px, 12vw, 58px); height: clamp(48px, 12vw, 58px); align-items: center; justify-content: center; color: var(--field); background: rgba(26,79,156,0.07); border-radius: 50%; margin-block-end: 0.9em; }
+.envcard__ico svg { width: 56%; height: 56%; }
+.envcard__name { font-size: clamp(1.02rem, 4.2vw, 1.18rem); font-weight: 700; color: var(--ink); margin: 0 0 0.5em; letter-spacing: 0.03em; }
+.envcard__desc { font-size: clamp(0.86rem, 3.5vw, 0.95rem); line-height: 1.85; color: var(--ink-soft); margin: 0; }
+@media (min-width: 720px) { .envgrid { grid-template-columns: repeat(3, 1fr); } }
+
+/* --- 患者様の声 --- */
+.voices { list-style: none; margin: clamp(24px,6vw,40px) 0 0; padding: 0; display: grid; gap: clamp(16px, 4vw, 22px); }
+.voice {
+  background: #fff; border: 1px solid var(--line); border-radius: 16px;
+  padding: clamp(22px, 5vw, 30px); position: relative;
+}
+.voice::before {
+  content: "\201C"; position: absolute; top: 0.1em; left: 0.3em;
+  font-family: var(--serif); font-size: 3.4rem; line-height: 1; color: rgba(26,79,156,0.16);
+}
+.voice__quote { position: relative; font-size: clamp(1rem, 4.2vw, 1.14rem); font-weight: 500; line-height: 1.85; color: var(--ink); margin: 0 0 0.8em; letter-spacing: 0.02em; }
+.voice__who { display: block; font-size: 0.82rem; font-weight: 700; color: var(--field); font-style: normal; letter-spacing: 0.04em; }
+.voice__disc { font-size: 0.78rem; color: var(--ink-mute); text-align: center; margin: clamp(18px,4vw,26px) 0 0; line-height: 1.7; }
+.voice__cta { text-align: center; margin-block-start: clamp(18px, 4vw, 24px); }
+@media (min-width: 760px) { .voices { grid-template-columns: 1fr 1fr; } }
+
+/* --- Ghost button --- */
+.btn--ghost {
+  background: transparent; color: var(--field); border: 1.5px solid var(--field);
+  font-weight: 700; letter-spacing: 0.04em; border-radius: 999px; padding: 0.8em 1.6em;
+}
+.btn--ghost:hover { background: var(--field); color: #fff; }
+
+/* --- FAQ (details/summary accordion, crawlable, no-JS) --- */
+.section--faq { background: var(--paper); }
+.faq-group { margin-block-start: clamp(22px, 5vw, 32px); }
+.faq-group__cat {
+  font-size: clamp(0.8rem, 3.2vw, 0.9rem); font-weight: 700; letter-spacing: 0.14em;
+  color: var(--field); margin: 0 0 0.8em; text-transform: none;
+}
+.faq {
+  background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  margin-block-end: 10px; overflow: hidden;
+}
+.faq__q {
+  list-style: none; cursor: pointer; display: flex; align-items: flex-start; gap: 0.7em;
+  padding: clamp(15px, 4vw, 20px) clamp(16px, 4.5vw, 22px);
+  font-size: clamp(0.92rem, 3.8vw, 1.02rem); font-weight: 600; color: var(--ink);
+  line-height: 1.6; letter-spacing: 0.02em;
+}
+.faq__q::-webkit-details-marker { display: none; }
+.faq__qmark, .faq__amark {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 1.7em; height: 1.7em; border-radius: 8px; font-family: var(--serif);
+  font-weight: 600; font-size: 0.95em;
+}
+.faq__qmark { color: #fff; background: var(--field); }
+.faq__amark { color: var(--field); background: rgba(26,79,156,0.1); }
+.faq__qtext { flex: 1 1 auto; }
+.faq__chev {
+  flex: none; width: 13px; height: 13px; margin-block-start: 0.35em; position: relative;
+  transition: transform 0.28s var(--ease);
+}
+.faq__chev::before, .faq__chev::after {
+  content: ""; position: absolute; top: 5px; width: 9px; height: 2px; border-radius: 2px; background: var(--ink-mute);
+}
+.faq__chev::before { left: 0; transform: rotate(45deg); }
+.faq__chev::after { right: 0; transform: rotate(-45deg); }
+.faq[open] .faq__chev { transform: rotate(180deg); }
+.faq__a {
+  display: flex; gap: 0.7em; align-items: flex-start;
+  padding: 0 clamp(16px, 4.5vw, 22px) clamp(18px, 4.5vw, 22px);
+}
+.faq__atext { flex: 1 1 auto; }
+.faq__atext p { font-size: clamp(0.88rem, 3.6vw, 0.98rem); line-height: 1.9; color: var(--ink-soft); margin: 0; }
+.faq__atext a { color: var(--field); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.faq[open] .faq__a { animation: faqReveal 0.3s var(--ease); }
+@keyframes faqReveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* --- Payment line in menu --- */
+.menu__pay { font-size: clamp(0.82rem, 3.3vw, 0.92rem); color: var(--ink-soft); font-weight: 500; margin: 0.5em 0 0; letter-spacing: 0.02em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .faq[open] .faq__a { animation: none; }
+}
