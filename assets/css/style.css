@@ -2832,11 +2832,13 @@ body.is-modal-open { overflow: hidden; }
 }
 .hero:not(.hero--lp) .hero__lead { margin-block-start: 0; }
 
-.hero:not(.hero--lp) .hero__badges { gap: 8px; margin-block-start: clamp(1.2em, 4.5vw, 1.6em); }
+.hero:not(.hero--lp) .hero__badges {
+  flex-wrap: nowrap; gap: 6px; margin-block-start: clamp(1.1em, 4vw, 1.5em);
+}
 .hero:not(.hero--lp) .hero__badge {
-  display: inline-flex; align-items: center; gap: 0.5em;
-  padding: 0.52em 1.05em 0.52em 0.82em; border-radius: 999px;
-  font-size: clamp(0.78rem, 3.3vw, 0.88rem); font-weight: 600; letter-spacing: 0.01em; color: #fff;
+  display: inline-flex; align-items: center; gap: 0.38em; white-space: nowrap; min-width: 0;
+  padding: 0.46em 0.72em 0.46em 0.6em; border-radius: 999px;
+  font-size: clamp(0.66rem, 2.9vw, 0.82rem); font-weight: 600; letter-spacing: 0; color: #fff;
   background: rgba(5,13,28,0.86);
   border: 1px solid rgba(255,255,255,0.6);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
@@ -2844,6 +2846,8 @@ body.is-modal-open { overflow: hidden; }
   text-shadow: 0 1px 6px rgba(0,0,0,0.45);
 }
 .hero:not(.hero--lp) .hero__badge::before {
-  content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%;
+  content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%;
   background: var(--accent); box-shadow: 0 0 7px rgba(243,196,26,0.6);
 }
+/* 余白: バッジと LINE 予約ボタンがくっつかないように */
+.hero:not(.hero--lp) .hero__cta { margin-block-start: clamp(1.5em, 5.5vw, 2.1em); }
