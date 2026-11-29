@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
 
   const { data: appt } = await admin
     .from("appointments")
-    .select("id, line_user_id, status, date, start_min, service_name, service_id, staff_id, patient_name")
+    .select("id, line_user_id, status, date, start_min, service_name, service_id, staff_id, patient_name, note")
     .eq("id", appointmentId)
     .maybeSingle();
   if (!appt) return NextResponse.json({ ok: false, reason: "notfound" }, { status: 404 });
@@ -73,6 +73,7 @@ export async function POST(req: NextRequest) {
         date: appt.date,
         start_min: appt.start_min,
         service_name: appt.service_name ?? null,
+        note: appt.note ?? null,
       });
       await pushText(userId, buildCancelText(info, cancelTpl));
     } catch {
