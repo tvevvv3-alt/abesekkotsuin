@@ -2820,3 +2820,30 @@ body.is-modal-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .faq[open] .faq__a { animation: none; }
 }
+
+/* =========================================================================
+   RENEWAL 2026-11 (2) — HP hero tweaks (scoped to :not(.hero--lp))
+   - emotional line moved to the top of the hero block (just below the faces)
+   - feature badges redesigned for legibility (dark frosted + gold dot)
+   ========================================================================= */
+.hero:not(.hero--lp) .hero__message {
+  margin-block: 0 clamp(1.5em, 5vw, 2.1em);
+  text-shadow: 0 2px 10px rgba(0,0,0,0.7), 0 1px 22px rgba(0,0,0,0.5);
+}
+.hero:not(.hero--lp) .hero__lead { margin-block-start: 0; }
+
+.hero:not(.hero--lp) .hero__badges { gap: 8px; margin-block-start: clamp(1.2em, 4.5vw, 1.6em); }
+.hero:not(.hero--lp) .hero__badge {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  padding: 0.52em 1.05em 0.52em 0.82em; border-radius: 999px;
+  font-size: clamp(0.78rem, 3.3vw, 0.88rem); font-weight: 600; letter-spacing: 0.01em; color: #fff;
+  background: rgba(5,13,28,0.86);
+  border: 1px solid rgba(255,255,255,0.6);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.22);
+  text-shadow: 0 1px 6px rgba(0,0,0,0.45);
+}
+.hero:not(.hero--lp) .hero__badge::before {
+  content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 7px rgba(243,196,26,0.6);
+}
