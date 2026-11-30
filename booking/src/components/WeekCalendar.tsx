@@ -412,7 +412,7 @@ export default function WeekCalendar({
             }
             return (
             <tr key={t}>
-              <td className="sticky left-0 z-10 whitespace-nowrap bg-slate-50 p-1 text-xs text-slate-500">
+              <td className="sticky left-0 z-10 whitespace-nowrap bg-slate-50 px-1 py-0 text-[11px] leading-none text-slate-500">
                 {minToLabel(t)}
               </td>
               {days.map((d, di) => {
@@ -427,7 +427,7 @@ export default function WeekCalendar({
                   const label =
                     cell.kind === "class-ok" ? `残${cell.remaining}` : "○";
                   return (
-                    <td key={ds} className="p-0.5">
+                    <td key={ds} className="p-px">
                       <button
                         type="button"
                         onClick={() => onSelect(ds, t)}
@@ -438,8 +438,8 @@ export default function WeekCalendar({
                               : { backgroundColor: accent + "20", color: accent }
                             : undefined
                         }
-                        className={`flex h-9 w-full items-center justify-center rounded-md font-bold transition ${
-                          cell.kind === "class-ok" ? "text-xs" : "text-base"
+                        className={`flex h-7 w-full items-center justify-center rounded-md font-bold transition ${
+                          cell.kind === "class-ok" ? "text-[11px]" : "text-sm"
                         } ${
                           accent
                             ? "active:opacity-80"
@@ -457,8 +457,8 @@ export default function WeekCalendar({
                 // 満（クラス）
                 if (cell.kind === "class-full") {
                   return (
-                    <td key={ds} className="p-0.5">
-                      <div className="flex h-9 items-center justify-center rounded-md bg-slate-100 text-xs font-bold text-slate-400">
+                    <td key={ds} className="p-px">
+                      <div className="flex h-7 items-center justify-center rounded-md bg-slate-100 text-[11px] font-bold text-slate-400">
                         満
                       </div>
                     </td>
@@ -469,8 +469,8 @@ export default function WeekCalendar({
                 const mark =
                   cell.kind === "busy" || cell.kind === "class-closed" ? "×" : "·";
                 return (
-                  <td key={ds} className="p-0.5">
-                    <div className="flex h-9 items-center justify-center text-slate-300">
+                  <td key={ds} className="p-px">
+                    <div className="flex h-7 items-center justify-center text-slate-300">
                       {mark}
                     </div>
                   </td>
