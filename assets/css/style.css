@@ -2897,7 +2897,7 @@ body.is-modal-open { overflow: hidden; }
 /* --- 2つのアプローチ (対比カード + 理念 + 詳しく見る) --- */
 .approach { list-style:none; margin: clamp(24px,5.5vw,36px) 0 0; padding:0; display:flex; flex-direction:column; gap: clamp(10px,2.8vw,16px); align-items:stretch; }
 .approach__card { background:#fff; border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:0 14px 40px -30px rgba(14,39,68,0.4); }
-.approach__media { margin:0; aspect-ratio:16/9; overflow:hidden; background:var(--paper-2); }
+.approach__media { margin:0; aspect-ratio:1/1; overflow:hidden; background:var(--paper-2); }
 .approach__media img { width:100%; height:100%; object-fit:cover; display:block; }
 .approach__body { padding: clamp(18px,4.5vw,26px); }
 .approach__no { display:inline-block; font-size:0.72rem; font-weight:700; letter-spacing:0.12em; color:var(--field); background:rgba(26,79,156,0.08); border:1px solid rgba(26,79,156,0.2); border-radius:999px; padding:0.35em 0.9em; }
@@ -2921,6 +2921,6 @@ body.is-modal-open { overflow: hidden; }
 @media (min-width:860px){
   .approach { flex-direction:row; align-items:stretch; }
   .approach__card { flex:1 1 0; display:flex; flex-direction:column; }
-  .approach__media { aspect-ratio:16/10; }
+  .approach__media { aspect-ratio:1/1; }
   .approach__plus { align-self:center; }
 }
