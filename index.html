@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261201c" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261201d" />
   <noscript>
     <style>.reveal{opacity:1 !important;transform:none !important;filter:none !important;}</style>
   </noscript>
@@ -1112,37 +1112,56 @@
       </div>
     </figure>
 
-    <div class="coverflow reveal" id="deviceFlow">
-      <div class="coverflow__stage" tabindex="0" aria-roledescription="カルーセル" aria-label="治療機器">
-        <ul class="coverflow__track">
-          <li class="cf-card" data-name="エコー" data-desc="肉離れ・捻挫などのケガの状態を確認。">
-            <span class="cf-card__icon"><img src="assets/images/cf-echo.jpg" alt="エコー" loading="lazy" /></span>
+    <div class="container">
+      <div class="hcar hcar--devices reveal" data-hcar>
+        <ul class="hcar__track">
+          <li class="hcar__item">
+            <article class="devcard">
+              <span class="devcard__media"><img src="assets/images/cf-echo.jpg" alt="エコー" loading="lazy" /></span>
+              <h3 class="devcard__name">エコー</h3>
+              <p class="devcard__desc">肉離れ・捻挫などのケガの状態を確認。</p>
+            </article>
           </li>
-          <li class="cf-card" data-name="ブラックアキュマイオ" data-desc="スポーツ外傷や長引く痛みの回復をサポート。">
-            <span class="cf-card__icon"><img src="assets/images/cf-rack-bk.jpg" alt="ブラックアキュマイオ" loading="lazy" /></span>
+          <li class="hcar__item">
+            <article class="devcard">
+              <span class="devcard__media"><img src="assets/images/cf-rack-bk.jpg" alt="ブラックアキュマイオ" loading="lazy" /></span>
+              <h3 class="devcard__name">ブラックアキュマイオ</h3>
+              <p class="devcard__desc">スポーツ外傷や長引く痛みの回復をサポート。</p>
+            </article>
           </li>
-          <li class="cf-card" data-name="アキュスコープ・マイオパルス" data-desc="スポーツ外傷や長引く痛みの回復をサポート。">
-            <span class="cf-card__icon"><img src="assets/images/cf-rack-sv.jpg" alt="アキュスコープ・マイオパルス" loading="lazy" /></span>
+          <li class="hcar__item">
+            <article class="devcard">
+              <span class="devcard__media"><img src="assets/images/cf-rack-sv.jpg" alt="アキュスコープ・マイオパルス" loading="lazy" /></span>
+              <h3 class="devcard__name">アキュスコープ・マイオパルス</h3>
+              <p class="devcard__desc">スポーツ外傷や長引く痛みの回復をサポート。</p>
+            </article>
           </li>
-          <li class="cf-card" data-name="エレサス" data-desc="急性期の炎症や強い痛みに。">
-            <span class="cf-card__icon"><img src="assets/images/cf-elesas.jpg" alt="エレサス" loading="lazy" /></span>
+          <li class="hcar__item">
+            <article class="devcard">
+              <span class="devcard__media"><img src="assets/images/cf-elesas.jpg" alt="エレサス" loading="lazy" /></span>
+              <h3 class="devcard__name">エレサス</h3>
+              <p class="devcard__desc">急性期の炎症や強い痛みに。</p>
+            </article>
           </li>
-          <li class="cf-card" data-name="ハイチャージNEO" data-desc="疲労回復やコンディション管理に。">
-            <span class="cf-card__icon"><img src="assets/images/cf-neo.jpg" alt="ハイチャージNEO" loading="lazy" /></span>
+          <li class="hcar__item">
+            <article class="devcard">
+              <span class="devcard__media"><img src="assets/images/cf-neo.jpg" alt="ハイチャージNEO" loading="lazy" /></span>
+              <h3 class="devcard__name">ハイチャージNEO</h3>
+              <p class="devcard__desc">疲労回復やコンディション管理に。</p>
+            </article>
           </li>
-          <li class="cf-card" data-name="ディープオシレーション" data-desc="術後の腫れや捻挫後のむくみに。">
-            <span class="cf-card__icon"><img src="assets/images/cf-deep.jpg" alt="ディープオシレーション" loading="lazy" /></span>
+          <li class="hcar__item">
+            <article class="devcard">
+              <span class="devcard__media"><img src="assets/images/cf-deep.jpg" alt="ディープオシレーション" loading="lazy" /></span>
+              <h3 class="devcard__name">ディープオシレーション</h3>
+              <p class="devcard__desc">術後の腫れや捻挫後のむくみに。</p>
+            </article>
           </li>
         </ul>
-      </div>
-      <div class="coverflow__caption">
-        <h3 class="coverflow__name" aria-live="polite"></h3>
-        <p class="coverflow__desc" aria-live="polite"></p>
-      </div>
-      <div class="coverflow__nav">
-        <button class="coverflow__btn coverflow__btn--prev" type="button" aria-label="前の機器">‹</button>
-        <div class="coverflow__dots" aria-hidden="true"></div>
-        <button class="coverflow__btn coverflow__btn--next" type="button" aria-label="次の機器">›</button>
+        <div class="hcar__nav">
+          <button class="hcar__btn hcar__btn--prev" type="button" aria-label="前の機器へ"><span aria-hidden="true"></span></button>
+          <button class="hcar__btn hcar__btn--next" type="button" aria-label="次の機器へ"><span aria-hidden="true"></span></button>
+        </div>
       </div>
     </div>
   </section>
@@ -1510,24 +1529,38 @@
         <h2 class="section__title">患者様の声</h2>
         <p class="section__sub">実際にご来院された方からいただいた言葉の一部です。</p>
       </header>
-      <ul class="voices">
-        <li class="voice reveal">
-          <blockquote class="voice__quote">久しぶりに投げることができたので、7割程度で投げました。まだ投げられそうでした。</blockquote>
-          <cite class="voice__who">大学野球・野球肩</cite>
-        </li>
-        <li class="voice reveal">
-          <blockquote class="voice__quote">前屈も後屈も、全然痛みが違います！股関節も動くし、姿勢も良くなった気がします！</blockquote>
-          <cite class="voice__who">中学3年・陸上／腰椎分離症</cite>
-        </li>
-        <li class="voice reveal">
-          <blockquote class="voice__quote">人生変わりました！</blockquote>
-          <cite class="voice__who">50代 女性・椎間板ヘルニア</cite>
-        </li>
-        <li class="voice reveal">
-          <blockquote class="voice__quote">最後の大会、なんとか出ることができました！</blockquote>
-          <cite class="voice__who">大学ラグビー・ハムストリング肉離れ</cite>
-        </li>
-      </ul>
+      <div class="hcar hcar--voices reveal" data-hcar>
+        <ul class="hcar__track">
+          <li class="hcar__item">
+            <article class="voice">
+              <blockquote class="voice__quote">久しぶりに投げることができたので、7割程度で投げました。まだ投げられそうでした。</blockquote>
+              <cite class="voice__who">大学野球・野球肩</cite>
+            </article>
+          </li>
+          <li class="hcar__item">
+            <article class="voice">
+              <blockquote class="voice__quote">前屈も後屈も、全然痛みが違います！股関節も動くし、姿勢も良くなった気がします！</blockquote>
+              <cite class="voice__who">中学3年・陸上／腰椎分離症</cite>
+            </article>
+          </li>
+          <li class="hcar__item">
+            <article class="voice">
+              <blockquote class="voice__quote">人生変わりました！</blockquote>
+              <cite class="voice__who">50代 女性・椎間板ヘルニア</cite>
+            </article>
+          </li>
+          <li class="hcar__item">
+            <article class="voice">
+              <blockquote class="voice__quote">最後の大会、なんとか出ることができました！</blockquote>
+              <cite class="voice__who">大学ラグビー・ハムストリング肉離れ</cite>
+            </article>
+          </li>
+        </ul>
+        <div class="hcar__nav">
+          <button class="hcar__btn hcar__btn--prev" type="button" aria-label="前の声へ"><span aria-hidden="true"></span></button>
+          <button class="hcar__btn hcar__btn--next" type="button" aria-label="次の声へ"><span aria-hidden="true"></span></button>
+        </div>
+      </div>
       <p class="voice__disc reveal">※ 施術による変化には個人差があります。掲載内容は一例であり、同様の結果を保証するものではありません。</p>
       <div class="voice__cta reveal">
         <a class="btn btn--ghost" href="#" data-google>★ Googleのクチコミを見る →</a>
