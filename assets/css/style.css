@@ -2989,3 +2989,24 @@ body.is-modal-open { overflow: hidden; }
 /* --- price cards as Apple-style carousel --- */
 .hcar--prices .hcar__item { flex-basis: clamp(248px, 80vw, 300px); }
 @media (min-width: 680px) { .hcar--prices .hcar__item { flex-basis: clamp(240px, 30%, 290px); } }
+
+/* --- voices as Apple-style carousel --- */
+.hcar--voices .hcar__item { flex-basis: clamp(238px, 78vw, 300px); }
+@media (min-width: 680px) { .hcar--voices .hcar__item { flex-basis: clamp(258px, 32%, 320px); } }
+.section--voice .hcar { margin-top: clamp(22px, 5vw, 32px); }
+
+/* --- device cards as Apple-style carousel --- */
+.section--s7 .hcar { margin-top: clamp(32px, 7vw, 56px); }
+.hcar--devices .hcar__item { flex-basis: clamp(190px, 60vw, 230px); }
+@media (min-width: 680px) { .hcar--devices .hcar__item { flex-basis: clamp(198px, 24%, 240px); } }
+.devcard {
+  display: flex; flex-direction: column; height: 100%; text-align: center;
+  background: #fff; border: 1px solid rgba(28,58,94,0.09); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 12px 30px -24px rgba(20,32,44,0.5);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.devcard:hover { transform: translateY(-3px); box-shadow: 0 18px 38px -24px rgba(20,32,44,0.55); }
+.devcard__media { display: block; aspect-ratio: 1/1; background: linear-gradient(180deg,#f3f8fd,#e9f1fa); overflow: hidden; }
+.devcard__media img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 11%; box-sizing: border-box; }
+.devcard__name { margin: clamp(12px,3vw,15px) clamp(10px,2.6vw,14px) 0; font-weight: 700; color: var(--ink); font-size: clamp(0.92rem,3.6vw,1.02rem); letter-spacing: 0.02em; line-height: 1.4; }
+.devcard__desc { margin: 0.5em clamp(10px,2.6vw,14px) clamp(14px,3.2vw,16px); font-size: clamp(0.76rem,3vw,0.84rem); line-height: 1.7; color: var(--ink-soft); }
