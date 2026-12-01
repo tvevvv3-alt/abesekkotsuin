@@ -3110,3 +3110,12 @@ body.is-modal-open { overflow: hidden; }
 .staff-panel__detail { margin: clamp(22px,5.5vw,32px) 0 0; display: flex; flex-direction: column; gap: clamp(16px,4vw,22px); }
 .staff-panel__block dt { font-size: 0.78rem; font-weight: 700; color: var(--field); letter-spacing: 0.04em; padding-inline-start: 0.7em; border-inline-start: 3px solid var(--accent); margin-bottom: 0.6em; }
 .staff-panel__block dd { margin: 0; font-size: clamp(0.88rem,3.5vw,0.96rem); line-height: 1.95; color: var(--ink-soft); }
+
+/* 2026-12-01h — staff cards compact so 2x2 fits one screen */
+.staffcards { gap: clamp(10px, 2.8vw, 14px); }
+.staffcard { padding: clamp(13px,3.3vw,17px) clamp(10px,2.6vw,14px) clamp(11px,2.8vw,14px); }
+.staffcard__photo { width: clamp(74px, 22vw, 98px); border-radius: 14px; }
+.staffcard__role { margin-top: clamp(9px,2.3vw,12px); font-size: 0.71rem; }
+.staffcard__name { font-size: clamp(1rem, 4.2vw, 1.18rem); margin-top: 0.18em; }
+.staffcard__en { margin-top: 0.22em; font-size: 0.6rem; }
+.staffcard__more { margin-top: clamp(8px,2.1vw,11px); font-size: 0.68rem; padding: 0.34em 0.8em; }
