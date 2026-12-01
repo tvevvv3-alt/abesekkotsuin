@@ -2924,3 +2924,57 @@ body.is-modal-open { overflow: hidden; }
   .approach__media { aspect-ratio:4/3; }
   .approach__plus { align-self:center; }
 }
+
+/* =========================================================================
+   Apple-style horizontal carousel (reusable) — .hcar + ‹ › arrows
+   ========================================================================= */
+.hcar { margin-top: clamp(22px, 5vw, 32px); }
+.hcar__track {
+  list-style: none; margin: 0; padding: 4px 2px 8px; display: flex;
+  gap: clamp(12px, 3vw, 18px);
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.hcar__track::-webkit-scrollbar { display: none; }
+.hcar__item { flex: 0 0 clamp(216px, 74vw, 280px); scroll-snap-align: start; display: flex; }
+.hcar__nav { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+.hcar__btn {
+  width: 42px; height: 42px; border-radius: 50%; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(20,32,44,0.07); border: none; color: var(--ink); cursor: pointer;
+  transition: background 0.2s var(--ease), opacity 0.2s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.hcar__btn:hover { background: rgba(20,32,44,0.13); }
+.hcar__btn:active { background: rgba(20,32,44,0.18); }
+.hcar__btn:disabled { opacity: 0.3; cursor: default; }
+.hcar__btn span { width: 9px; height: 9px; display: block; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; }
+.hcar__btn--prev span { transform: rotate(135deg); margin-left: 4px; }
+.hcar__btn--next span { transform: rotate(-45deg); margin-right: 4px; }
+@media (min-width: 680px) { .hcar__item { flex-basis: clamp(248px, 31%, 300px); } }
+
+/* Vertical article card used inside the carousel */
+.acard {
+  display: flex; flex-direction: column; width: 100%; text-decoration: none;
+  background: #fff; border: 1px solid rgba(28,58,94,0.09); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 12px 30px -24px rgba(20,32,44,0.5);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.acard:hover { transform: translateY(-3px); border-color: rgba(47,116,214,0.28); box-shadow: 0 18px 38px -24px rgba(20,32,44,0.55); }
+.acard__media { display: block; aspect-ratio: 4/3; overflow: hidden; background: var(--paper-2); }
+.acard__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.acard__cat {
+  align-self: flex-start; margin: clamp(12px,3vw,15px) clamp(13px,3.4vw,16px) 0;
+  color: var(--field); font-weight: 600; font-size: 0.66rem; letter-spacing: 0.08em;
+  padding: 0.25em 0.72em; border-radius: 999px;
+  background: rgba(47,116,214,0.08); border: 1px solid rgba(47,116,214,0.2);
+}
+.acard__title {
+  margin: 0.55em clamp(13px,3.4vw,16px) 0; font-weight: 700; color: var(--field);
+  font-size: clamp(0.95rem, 3.8vw, 1.05rem); line-height: 1.46; letter-spacing: 0.01em;
+}
+.acard__more {
+  margin: auto clamp(13px,3.4vw,16px) clamp(13px,3.2vw,16px); padding-top: 0.9em;
+  font-size: 0.78rem; font-weight: 700; color: var(--field);
+}
