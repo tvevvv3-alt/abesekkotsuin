@@ -3045,3 +3045,13 @@ body.is-modal-open { overflow: hidden; }
 /* 2026-12-01d — approach desc: use full width (justify, tighter) */
 .approach__desc { text-align: justify; text-justify: inter-character; letter-spacing: 0.01em; line-height: 1.85; }
 .reason__text { text-align: justify; text-justify: inter-character; }
+
+/* 2026-12-01e — approaches as carousel; reasons show more of next card */
+.hcar--approach .hcar__item { flex-basis: clamp(262px, 84vw, 400px); }
+.hcar--approach .approach__card { height: 100%; }
+@media (min-width: 680px) { .hcar--approach .hcar__item { flex-basis: clamp(320px, 46%, 440px); } }
+.hcar--reasons .hcar__item { flex-basis: clamp(252px, 77vw, 330px); }
+
+/* balance: reasons peek vs 1-line heading */
+.hcar--reasons .hcar__item { flex-basis: clamp(256px, 80vw, 336px); }
+.reason__title { font-size: clamp(0.82rem, 3.2vw, 1.0rem); letter-spacing: 0; }
