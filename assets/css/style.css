@@ -3119,3 +3119,6 @@ body.is-modal-open { overflow: hidden; }
 .staffcard__name { font-size: clamp(1rem, 4.2vw, 1.18rem); margin-top: 0.18em; }
 .staffcard__en { margin-top: 0.22em; font-size: 0.6rem; }
 .staffcard__more { margin-top: clamp(8px,2.1vw,11px); font-size: 0.68rem; padding: 0.34em 0.8em; }
+
+/* 2026-12-01i — お支払い/注記を1行に */
+.menu__pay, .menu__note { font-size: clamp(0.78rem, 3vw, 0.88rem); letter-spacing: 0; }
