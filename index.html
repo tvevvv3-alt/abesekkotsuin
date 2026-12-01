@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261201a" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261201b" />
   <noscript>
     <style>.reveal{opacity:1 !important;transform:none !important;filter:none !important;}</style>
   </noscript>
@@ -328,8 +328,10 @@
         <h2 class="section__title">阿部接骨院が選ばれる<br />4つの理由</h2>
         <p class="section__sub">大阪府茨木市を中心に、市外・遠方からも、<br />ご来院いただいています。</p>
       </header>
-      <ul class="reasons">
-        <li class="reason reveal">
+      <div class="hcar hcar--reasons reveal" data-hcar>
+        <ul class="hcar__track">
+          <li class="hcar__item">
+            <article class="reason">
           <figure class="reason__media"><img src="assets/images/reason1-interior.jpg" alt="応援幕・ユニフォーム・サイン・トロフィーが並ぶ阿部接骨院の院内" loading="lazy" /></figure>
           <div class="reason__body">
             <span class="reason__no">01</span>
@@ -337,8 +339,10 @@
             <p class="reason__text">捻挫・肉離れ・靭帯損傷・野球肘・オスグッドなど、スポーツ特有のケガに対応。高校バスケットボールやバレーボール、サッカーなどのトレーナー活動で培った経験を活かし、競技特性や大会日程、一人ひとりの目標を考慮した施術を行います。</p>
             <p class="reason__note">「大切な大会に間に合わせたい」「少しでも早く競技に復帰したい」という選手の想いに寄り添います。</p>
           </div>
-        </li>
-        <li class="reason reveal">
+            </article>
+          </li>
+          <li class="hcar__item">
+            <article class="reason">
           <figure class="reason__media"><img src="assets/images/echo.jpg" alt="エコー観察の様子と、微弱電流施術に用いる治療機器" loading="lazy" /></figure>
           <div class="reason__body">
             <span class="reason__no">02</span>
@@ -346,8 +350,10 @@
             <p class="reason__text">エコー（超音波画像観察装置）を活用し、筋肉や靭帯などの状態を確認します。アキュスコープ・マイオパルス・エレサス・ハイチャージNEOなど、複数の治療機器を導入しています。</p>
             <p class="reason__note">身体の状態やケガの回復段階に応じて機器を使い分け、手技と組み合わせることで、早期回復を目指します。</p>
           </div>
-        </li>
-        <li class="reason reveal">
+            </article>
+          </li>
+          <li class="hcar__item">
+            <article class="reason">
           <figure class="reason__media"><img src="assets/images/microcurrent.jpg" alt="全身のバランスを確認しながら、手技で施術する阿部接骨院の院長" loading="lazy" style="object-position:50% 38%" /></figure>
           <div class="reason__body">
             <span class="reason__no">03</span>
@@ -355,8 +361,10 @@
             <p class="reason__text">「症状のある場所が、原因とは限らない。」これが阿部接骨院の治療理念です。痛みのある部位だけでなく、関節の可動域、筋肉の働き、身体のバランスや全身の連動性まで確認します。</p>
             <p class="reason__note">スポーツによるケガはもちろん、長引く腰痛・肩こり・膝の痛みなどの慢性症状にも、全身の機能からアプローチします。</p>
           </div>
-        </li>
-        <li class="reason reveal">
+            </article>
+          </li>
+          <li class="hcar__item">
+            <article class="reason">
           <figure class="reason__media"><img src="assets/images/reason4-exercise.jpg" alt="体幹トレーニング・運動療法（DNS）の様子" loading="lazy" /></figure>
           <div class="reason__body">
             <span class="reason__no">04</span>
@@ -364,8 +372,14 @@
             <p class="reason__text">痛みがなくなることだけがゴールではありません。なぜケガをしたのか、なぜ痛みを繰り返すのかを考え、必要に応じてセルフケアや体幹トレーニング、運動指導を行います。</p>
             <p class="reason__note">再発予防からパフォーマンス向上まで。一人ひとりが「やりたいことができる身体」になることを目指してサポートします。</p>
           </div>
-        </li>
-      </ul>
+            </article>
+          </li>
+        </ul>
+        <div class="hcar__nav">
+          <button class="hcar__btn hcar__btn--prev" type="button" aria-label="前の理由へ"><span aria-hidden="true"></span></button>
+          <button class="hcar__btn hcar__btn--next" type="button" aria-label="次の理由へ"><span aria-hidden="true"></span></button>
+        </div>
+      </div>
     </div>
   </section>
 
