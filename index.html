@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261201b" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261201c" />
   <noscript>
     <style>.reveal{opacity:1 !important;transform:none !important;filter:none !important;}</style>
   </noscript>
@@ -1372,10 +1372,10 @@
       </div>
     </div>
 
-    <p class="hscroll__hint hscroll__hint--top reveal" aria-hidden="true">← よこにスクロール →</p>
-    <div class="hscroll reveal" data-hscroll>
-      <div class="hscroll__track price-cards">
-          <article class="price-card price-card--first reveal">
+    <div class="hcar hcar--prices reveal" data-hcar>
+      <ul class="hcar__track">
+        <li class="hcar__item">
+          <article class="price-card price-card--first">
             <header class="price-card__head">
               <span class="price-card__no price-card__no--alt">初</span>
               <h3 class="price-card__name">はじめての方（50分）</h3>
@@ -1388,8 +1388,10 @@
               <li class="price-list__row"><span class="price-list__k">林</span><span class="price-list__v">¥9,500</span></li>
             </ul>
           </article>
+        </li>
 
-          <article class="price-card reveal">
+        <li class="hcar__item">
+          <article class="price-card">
             <header class="price-card__head">
               <span class="price-card__no">1</span>
               <h3 class="price-card__name">施術30分 ＋ 全身通電20分</h3>
@@ -1401,8 +1403,10 @@
               <li class="price-list__row"><span class="price-list__k">学生</span><span class="price-list__v">＋¥2,750</span></li>
             </ul>
           </article>
+        </li>
 
-          <article class="price-card reveal">
+        <li class="hcar__item">
+          <article class="price-card">
             <header class="price-card__head">
               <span class="price-card__no">2</span>
               <h3 class="price-card__name">施術30分</h3>
@@ -1414,8 +1418,10 @@
               <li class="price-list__row"><span class="price-list__k">萩原</span><span class="price-list__v">初診 ¥6,600 ／ 再診 ¥4,400</span></li>
             </ul>
           </article>
+        </li>
 
-          <article class="price-card reveal">
+        <li class="hcar__item">
+          <article class="price-card">
             <header class="price-card__head">
               <span class="price-card__no">3</span>
               <h3 class="price-card__name">施術60分（集中ケア）</h3>
@@ -1427,8 +1433,10 @@
               <li class="price-list__row"><span class="price-list__k">萩原</span><span class="price-list__v">初診 ¥11,000 ／ 再診 ¥8,800</span></li>
             </ul>
           </article>
+        </li>
 
-          <article class="price-card reveal">
+        <li class="hcar__item">
+          <article class="price-card">
             <header class="price-card__head">
               <span class="price-card__no">4</span>
               <h3 class="price-card__name">体幹教室（月額制）</h3>
@@ -1440,8 +1448,10 @@
             </ul>
             <p class="price-card__meta">月・火・水・木・金・土　17:00〜19:30<br /><span class="price-card__small">＊開催日時が異なる場合があります</span></p>
           </article>
+        </li>
 
-          <article class="price-card reveal">
+        <li class="hcar__item">
+          <article class="price-card">
             <header class="price-card__head">
               <span class="price-card__no">5</span>
               <h3 class="price-card__name">時間外予約（20:30以降）</h3>
@@ -1452,8 +1462,10 @@
               <li class="price-list__row"><span class="price-list__k">一般</span><span class="price-list__v">＋¥2,750（税込）</span></li>
             </ul>
           </article>
+        </li>
 
-          <article class="price-card price-card--sub reveal">
+        <li class="hcar__item">
+          <article class="price-card price-card--sub">
             <header class="price-card__head">
               <span class="price-card__no price-card__no--alt">＋</span>
               <h3 class="price-card__name">機器レンタル（自宅用）</h3>
@@ -1464,6 +1476,11 @@
               <li class="price-list__row"><span class="price-list__k">ATmini</span><span class="price-list__v">¥550／日（税込）</span></li>
             </ul>
           </article>
+        </li>
+      </ul>
+      <div class="hcar__nav">
+        <button class="hcar__btn hcar__btn--prev" type="button" aria-label="前のメニューへ"><span aria-hidden="true"></span></button>
+        <button class="hcar__btn hcar__btn--next" type="button" aria-label="次のメニューへ"><span aria-hidden="true"></span></button>
       </div>
     </div>
 
