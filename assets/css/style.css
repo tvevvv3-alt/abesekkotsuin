@@ -2978,3 +2978,10 @@ body.is-modal-open { overflow: hidden; }
   margin: auto clamp(13px,3.4vw,16px) clamp(13px,3.2vw,16px); padding-top: 0.9em;
   font-size: 0.78rem; font-weight: 700; color: var(--field);
 }
+
+/* --- reasons as Apple-style carousel cards --- */
+.hcar__item > * { width: 100%; }
+.hcar--reasons .hcar__item { flex-basis: clamp(262px, 85vw, 360px); }
+.hcar--reasons .reason { display: flex; flex-direction: column; height: 100%; }
+.hcar--reasons .reason__media { aspect-ratio: 16/10; min-height: 0; }
+@media (min-width: 680px) { .hcar--reasons .hcar__item { flex-basis: clamp(320px, 42%, 400px); } }
