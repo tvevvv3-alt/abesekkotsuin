@@ -3041,3 +3041,7 @@ body.is-modal-open { overflow: hidden; }
 .section__sub { letter-spacing: 0; font-size: clamp(0.8rem, 2.9vw, 0.9rem); }
 .reason__title { font-size: clamp(0.88rem, 3.5vw, 1.06rem); line-height: 1.4; letter-spacing: 0; }
 .approach__title { font-size: clamp(1.02rem, 4.2vw, 1.25rem); }
+
+/* 2026-12-01d — approach desc: use full width (justify, tighter) */
+.approach__desc { text-align: justify; text-justify: inter-character; letter-spacing: 0.01em; line-height: 1.85; }
+.reason__text { text-align: justify; text-justify: inter-character; }
