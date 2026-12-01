@@ -3035,3 +3035,9 @@ body.is-modal-open { overflow: hidden; }
 .section__head { margin-block-end: clamp(14px, 3vw, 26px); }
 .hcar--reasons .reason__media { aspect-ratio: 16/9; }
 .menu__pay { margin-block-start: 1em; }
+
+/* 2026-12-01c — titles/subs/reason-headings fit one line */
+.section__title { font-size: clamp(1.12rem, 4.4vw, 1.75rem); line-height: 1.3; letter-spacing: 0.01em; }
+.section__sub { letter-spacing: 0; font-size: clamp(0.8rem, 2.9vw, 0.9rem); }
+.reason__title { font-size: clamp(0.88rem, 3.5vw, 1.06rem); line-height: 1.4; letter-spacing: 0; }
+.approach__title { font-size: clamp(1.02rem, 4.2vw, 1.25rem); }
