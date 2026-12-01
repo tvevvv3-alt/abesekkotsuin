@@ -3029,3 +3029,9 @@ body.is-modal-open { overflow: hidden; }
 /* tighten price cards (menu one-screen) */
 .hcar--prices .price-card { padding: clamp(16px, 4vw, 22px); }
 .hcar--prices .price-card__lead { margin-block: 0.5em 0.9em; }
+
+/* 2026-12-01b — title/sub 1-2 lines, tighter head→card, shorter reason card */
+.section__sub { margin-block-start: 0.5em; font-size: clamp(0.82rem, 3.1vw, 0.92rem); line-height: 1.6; }
+.section__head { margin-block-end: clamp(14px, 3vw, 26px); }
+.hcar--reasons .reason__media { aspect-ratio: 16/9; }
+.menu__pay { margin-block-start: 1em; }
