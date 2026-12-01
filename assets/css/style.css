@@ -3072,3 +3072,41 @@ body.is-modal-open { overflow: hidden; }
 .tkcard__meta > div { display: flex; gap: 0.9em; align-items: baseline; }
 .tkcard__meta dt { color: var(--field); font-weight: 700; font-size: 0.8rem; min-width: 2.6em; }
 .tkcard__meta dd { margin: 0; font-size: 0.88rem; color: var(--ink); }
+
+/* =========================================================================
+   2026-12-01g — スタッフ: 正方形アイコンのカード + 全画面プロフィールモーダル
+   ========================================================================= */
+.staffcards { list-style: none; margin: clamp(22px,5vw,32px) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px,3.4vw,18px); }
+.staffcard { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; cursor: pointer;
+  background: #fff; border: 1px solid var(--line); border-radius: 18px;
+  padding: clamp(16px,4vw,22px) clamp(12px,3vw,16px) clamp(14px,3.4vw,18px);
+  box-shadow: 0 12px 30px -24px rgba(20,32,44,0.5); transition: transform .2s var(--ease), box-shadow .2s var(--ease); font: inherit; }
+.staffcard:hover { transform: translateY(-3px); box-shadow: 0 18px 38px -24px rgba(20,32,44,0.55); border-color: rgba(26,79,156,0.25); }
+.staffcard__photo { display: block; width: clamp(96px,30vw,132px); aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: var(--paper-2); }
+.staffcard__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.staffcard__role { margin-top: clamp(12px,3vw,15px); font-size: 0.76rem; font-weight: 700; color: var(--field); letter-spacing: 0.02em; }
+.staffcard__name { font-family: var(--serif); font-size: clamp(1.05rem,4.4vw,1.3rem); font-weight: 600; color: var(--ink); margin-top: 0.25em; letter-spacing: 0.04em; }
+.staffcard__en { font-size: 0.66rem; color: var(--ink-mute); letter-spacing: 0.14em; margin-top: 0.3em; }
+.staffcard__more { display: inline-flex; align-items: center; gap: 0.4em; margin-top: clamp(10px,2.6vw,13px); font-size: 0.72rem; font-weight: 700; color: var(--field);
+  background: rgba(26,79,156,0.08); border: 1px solid rgba(26,79,156,0.18); border-radius: 999px; padding: 0.4em 0.9em; }
+@media (min-width: 640px) { .staffcards { grid-template-columns: repeat(4, 1fr); } }
+
+.staff-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: clamp(10px,3vw,24px); }
+.staff-modal[hidden] { display: none; }
+.staff-modal__scrim { position: absolute; inset: 0; background: rgba(8,16,30,0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.staff-modal__sheet { position: relative; z-index: 1; width: 100%; max-width: 560px; max-height: 92vh; background: #fff; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 80px -20px rgba(8,16,30,0.6); }
+.staff-modal__close { position: absolute; top: 12px; right: 12px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(20,32,44,0.08); cursor: pointer; }
+.staff-modal__close span { position: absolute; top: 50%; left: 50%; width: 16px; height: 2px; background: var(--ink); border-radius: 2px; }
+.staff-modal__close span:first-child { transform: translate(-50%,-50%) rotate(45deg); }
+.staff-modal__close span:last-child { transform: translate(-50%,-50%) rotate(-45deg); }
+.staff-modal__body { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: clamp(28px,7vw,44px) clamp(20px,5vw,34px) clamp(28px,7vw,40px); }
+.staff-panel[hidden] { display: none; }
+.staff-panel__head { text-align: center; }
+.staff-panel__photo { display: inline-block; width: clamp(112px,34vw,150px); aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: var(--paper-2); }
+.staff-panel__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.staff-panel__role { font-size: 0.82rem; font-weight: 700; color: var(--field); margin: 1em 0 0; letter-spacing: 0.03em; }
+.staff-panel__name { font-family: var(--serif); font-size: clamp(1.4rem,6vw,1.9rem); font-weight: 600; color: var(--ink); margin: 0.25em 0 0; letter-spacing: 0.06em; }
+.staff-panel__en { display: block; font-family: var(--sans); font-size: 0.72rem; color: var(--ink-mute); letter-spacing: 0.16em; margin-top: 0.5em; }
+.staff-panel__detail { margin: clamp(22px,5.5vw,32px) 0 0; display: flex; flex-direction: column; gap: clamp(16px,4vw,22px); }
+.staff-panel__block dt { font-size: 0.78rem; font-weight: 700; color: var(--field); letter-spacing: 0.04em; padding-inline-start: 0.7em; border-inline-start: 3px solid var(--accent); margin-bottom: 0.6em; }
+.staff-panel__block dd { margin: 0; font-size: clamp(0.88rem,3.5vw,0.96rem); line-height: 1.95; color: var(--ink-soft); }
