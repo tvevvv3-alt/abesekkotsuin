@@ -2985,3 +2985,7 @@ body.is-modal-open { overflow: hidden; }
 .hcar--reasons .reason { display: flex; flex-direction: column; height: 100%; }
 .hcar--reasons .reason__media { aspect-ratio: 16/10; min-height: 0; }
 @media (min-width: 680px) { .hcar--reasons .hcar__item { flex-basis: clamp(320px, 42%, 400px); } }
+
+/* --- price cards as Apple-style carousel --- */
+.hcar--prices .hcar__item { flex-basis: clamp(248px, 80vw, 300px); }
+@media (min-width: 680px) { .hcar--prices .hcar__item { flex-basis: clamp(240px, 30%, 290px); } }
