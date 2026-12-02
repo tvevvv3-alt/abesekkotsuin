@@ -76,7 +76,11 @@ export default function AdminBookingModal({
   const [kana, setKana] = useState("");
   const [birth, setBirth] = useState("");
   const [phone, setPhone] = useState("");
-  const [note, setNote] = useState(appt?.note || "");
+  // 保護者・全身通電オプション：メモに下記マーカーを含めて記録（⚡️・LINE・個別売上バッジが判定に使う）
+  const PARENT_MARK = "全身通電20分（保護者）+¥1,500";
+  const stripMark = (s: string) => (s || "").replace(/\s*全身通電20分（保護者）[^\n]*/g, "").replace(/\n{2,}/g, "\n").trim();
+  const [note, setNote] = useState(stripMark(appt?.note || ""));
+  const [parentTsuden, setParentTsuden] = useState(/全身通電/.test(appt?.note || "") && /保護者/.test(appt?.note || ""));
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -108,6 +112,22 @@ export default function AdminBookingModal({
     setSearchTerm("");
   }
 
+  // 保護者・全身通電オプションの機器工程を予約に合わせて入れ直す（edit時）。
+  async function syncParentTsudenStep(apptId: string, on: boolean, dateStr: string, start: number, svcId: string) {
+    try {
+      await supabase.from("appointment_steps").delete().eq("appointment_id", apptId).ilike("name", "%保護者%");
+      if (!on) return;
+      const { data: eq } = await supabase.from("equipment").select("id").eq("name", "全身通電").maybeSingle();
+      const eqId = (eq as { id?: string } | null)?.id;
+      if (!eqId) return;
+      await supabase.from("appointment_steps").insert({
+        appointment_id: apptId, step_order: 99, name: "全身通電(保護者)",
+        date: dateStr, start_min: start, end_min: start + 20,
+        uses_staff: false, staff_id: null, equipment_id: eqId, service_id: svcId, headcount: 1,
+      });
+    } catch { /* 機器未設定などは無視 */ }
+  }
+
   async function save() {
     if (!service || startMin === null || (!isClass && !staffId)) {
       setError(isClass ? "時間を選択してください" : "メニュー・担当者・時間を選択してください");
@@ -119,6 +139,8 @@ export default function AdminBookingModal({
     }
     // クラスは担当者に紐づかない
     const staffParam = isClass ? null : staffId;
+    // メモ＋保護者オプションのマーカーを合成（オフならマーカー無し）
+    const finalNote = (parentTsuden ? [stripMark(note), PARENT_MARK].filter(Boolean).join("\n") : stripMark(note)) || null;
     setBusy(true);
     setError(null);
     try {
@@ -132,13 +154,14 @@ export default function AdminBookingModal({
           p_name_kana: kana.replace(/[\s　]/g, "").trim() || null,
           p_birth_date: birth || null,
           p_phone: phone.trim() || null,
-          p_note: note.trim() || null,
+          p_note: finalNote,
           p_source: "admin",
+          ...(parentTsuden ? { p_parent_tsuden: true } : {}),
         });
         if (error) throw new Error(error.message);
-        const res = data as { ok: boolean; reason?: string };
+        const res = data as { ok: boolean; reason?: string; appointment_id?: string };
         if (!res.ok) {
-          setError(res.reason || "予約不可");
+          setError(res.reason === "denden_full" ? "全身通電の枠が満員です（同時3名）。オプションを外すか別の時間へ。" : res.reason || "予約不可");
           return;
         }
       } else if (appt) {
@@ -148,7 +171,7 @@ export default function AdminBookingModal({
           p_staff_id: staffParam,
           p_date: theDate,
           p_start_min: startMin,
-          p_note: note.trim() || null,
+          p_note: finalNote,
         });
         if (error) throw new Error(error.message);
         const res = data as { ok: boolean; reason?: string };
@@ -162,6 +185,8 @@ export default function AdminBookingModal({
           // 個別売上（sales）側の氏名も揃える＝予約名と売上名の食い違いを防ぐ
           await supabase.from("sales").update({ patient_name: name.trim() }).eq("appointment_id", appt.id);
         }
+        // 保護者・全身通電オプションの機器枠(全身通電)をこの予約に反映（reschedule は工程を作り直すため毎回入れ直す）
+        await syncParentTsudenStep(appt.id, parentTsuden, theDate, startMin, service.id);
       }
       onDone();
     } catch (e) {
@@ -440,6 +465,20 @@ export default function AdminBookingModal({
             className="w-full rounded-md border px-2 py-1.5 text-sm"
           />
         </label>
+
+        {/* 保護者・全身通電オプション（＋¥1,500） */}
+        {service && service.category !== "川西整体院" && (
+          <button
+            type="button"
+            onClick={() => setParentTsuden((v) => !v)}
+            className={`mb-3 flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm font-bold transition ${
+              parentTsuden ? "border-amber-400 bg-amber-50 text-amber-700" : "border-slate-300 bg-white text-slate-500"
+            }`}
+          >
+            <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 text-[13px] leading-none ${parentTsuden ? "border-amber-500 bg-amber-500 text-white" : "border-slate-300 text-slate-300"}`}>✓</span>
+            ⚡️ 保護者 全身通電20分（＋¥1,500）
+          </button>
+        )}
 
         {error && (
           <p className="mb-2 rounded-md bg-red-50 px-2 py-1.5 text-sm text-red-600">{error}</p>
