@@ -431,11 +431,8 @@ export default function BookingWizard() {
       category === "all"
         ? mainServices
         : mainServices.filter((s) => s.category === category);
-    // 主役（イチオシ・受付中）を先頭へ。それ以外は元の並び（sort_order）を維持。
-    return [...base].sort(
-      (a, b) =>
-        (a.recommended && a.new_booking ? 0 : 1) - (b.recommended && b.new_booking ? 0 : 1)
-    );
+    // 管理画面（メニュー・工程設定）で並び替えた順（sort_order）をそのまま表示する。
+    return base;
   }, [mainServices, category]);
   // 時間外予約メニュー（この院で受付中の after_hours サービス。複数可＝患者が選ぶ）
   const afterHoursServices = useMemo(
