@@ -3166,3 +3166,8 @@ body.is-modal-open { overflow: hidden; }
 .pricegroup__caution { margin: 1.1em 0 0; padding: 0.75em 1em; background: rgba(26,79,156,0.06); border-inline-start: 3px solid rgba(26,79,156,0.42); border-radius: 8px; color: var(--ink-soft); font-size: clamp(0.82rem,3.2vw,0.9rem); line-height: 1.7; letter-spacing: 0.02em; }
 .pricegroup__caution strong { color: var(--field); font-weight: 600; }
 .pricegroups--other { margin-block-start: clamp(30px, 6vw, 50px); }
+/* 初回/再診 併記カード：縦積みで値を1行に */
+.price-card--dual .price-list__row { flex-direction: column; align-items: stretch; gap: 0.2em; padding-block: 0.7em; }
+.price-card--dual .price-list__k { font-size: 0.8rem; color: var(--ink-mute); letter-spacing: 0.1em; }
+.price-card--dual .price-list__v { text-align: left; white-space: nowrap; font-size: clamp(0.9rem, 3.6vw, 1.0rem); }
+.pricegroup__head--other { margin-block-start: clamp(34px, 6.5vw, 56px); }
