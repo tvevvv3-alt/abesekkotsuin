@@ -3122,3 +3122,21 @@ body.is-modal-open { overflow: hidden; }
 
 /* 2026-12-01i — お支払い/注記を1行に */
 .menu__pay, .menu__note { font-size: clamp(0.78rem, 3vw, 0.88rem); letter-spacing: 0; }
+
+/* 2026-12-02 — compact symptom cards (profile-like) + compact device cards */
+.symcats { gap: clamp(9px, 2.6vw, 13px); }
+.symcat__card { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(12px,3vw,16px) clamp(9px,2.4vw,13px); }
+.symcat__ico { width: clamp(72px, 24vw, 104px); aspect-ratio: 1; margin: 0 auto 0.55em; }
+.symcat__no { top: clamp(10px,2.6vw,14px); left: clamp(10px,2.6vw,14px); font-size: 0.72rem; }
+.symcat__name { font-size: clamp(0.9rem, 3.7vw, 1.04rem); }
+.symcat__desc { font-size: clamp(0.72rem, 2.9vw, 0.8rem); margin-top: 0.3em; line-height: 1.55; }
+.symcat__more { margin-top: 0.6em; font-size: 0.68rem; }
+.symcat__detail { text-align: left; }
+
+.hcar--devices .hcar__item { flex-basis: clamp(176px, 54vw, 208px); }
+@media (min-width: 680px) { .hcar--devices .hcar__item { flex-basis: clamp(180px, 23%, 216px); } }
+.devcard__media { aspect-ratio: 4/3; }
+.devcard__media img { padding: 8%; }
+.devcard__name { font-size: clamp(0.86rem, 3.4vw, 0.96rem); margin-top: clamp(10px,2.6vw,13px); }
+.devcard__desc { font-size: clamp(0.73rem, 2.85vw, 0.8rem); line-height: 1.5; margin-top: 0.4em; margin-left: clamp(8px,2.2vw,11px); margin-right: clamp(8px,2.2vw,11px); }
+.devcard__name { font-size: clamp(0.78rem, 3vw, 0.88rem); line-height: 1.4; letter-spacing: 0; margin-left: clamp(8px,2.2vw,11px); margin-right: clamp(8px,2.2vw,11px); word-break: keep-all; overflow-wrap: anywhere; }
