@@ -3142,3 +3142,21 @@ body.is-modal-open { overflow: hidden; }
 .devcard__name { font-size: clamp(0.86rem, 3.4vw, 0.96rem); margin-top: clamp(10px,2.6vw,13px); }
 .devcard__desc { font-size: clamp(0.73rem, 2.85vw, 0.8rem); line-height: 1.5; margin-top: 0.4em; margin-left: clamp(8px,2.2vw,11px); margin-right: clamp(8px,2.2vw,11px); }
 .devcard__name { font-size: clamp(0.78rem, 3vw, 0.88rem); line-height: 1.4; letter-spacing: 0; margin-left: clamp(8px,2.2vw,11px); margin-right: clamp(8px,2.2vw,11px); word-break: keep-all; overflow-wrap: anywhere; }
+
+/* ===== 料金グループ（来院回数別に整理） ===== */
+.pricegroups { display: flex; flex-direction: column; gap: clamp(34px, 6.5vw, 56px); margin-block: clamp(26px, 5vw, 42px) 0; }
+.pricegroup__head { margin-block-end: clamp(16px, 3.5vw, 22px); }
+.pricegroup__step {
+  display: inline-block; font-family: var(--serif); font-weight: 500;
+  font-size: clamp(1.14rem, 4.8vw, 1.46rem); letter-spacing: 0.06em; color: var(--field);
+  padding-block-end: 0.32em; border-block-end: 2px solid rgba(26,79,156,0.32);
+}
+.pricegroup--first .pricegroup__step { color: #a8832e; border-block-end-color: rgba(200,163,78,0.5); }
+.pricegroup__step--sub { font-size: clamp(1rem, 4vw, 1.2rem); color: var(--ink-soft); border-block-end-color: var(--line); }
+.pricegroup__lead { margin: 0.95em 0 0; color: var(--ink-soft); font-weight: 300; font-size: clamp(0.9rem, 3.6vw, 0.98rem); line-height: 1.85; }
+.pricegroup__lead strong { color: var(--field); font-weight: 600; }
+.pricegroup__grid { display: grid; grid-template-columns: 1fr; gap: clamp(14px, 3vw, 20px); }
+@media (min-width: 720px) { .pricegroup__grid { grid-template-columns: repeat(3, 1fr); align-items: start; } }
+.price-card--block { width: auto; flex: initial; scroll-snap-align: none; height: 100%; }
+.pricegroup--first .price-card--block { max-width: 560px; }
+.price-card--add { background: linear-gradient(140deg, rgba(26,79,156,0.09), rgba(255,255,255,0.14)); }
