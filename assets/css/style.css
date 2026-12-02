@@ -1915,6 +1915,8 @@ p { margin: 0; }
 .kw-menu__rows .k { color: #e6cf8e; letter-spacing: 0.14em; font-size: 0.8rem; }
 .kw-menu__rows .v { font-family: var(--serif); color: #fff; letter-spacing: 0.04em; font-size: 1.08rem; line-height: 1.7; }
 .kw-menu__note { margin-block-start: 1.3em; color: rgba(255,255,255,0.7); font-size: 0.82rem; font-weight: 300; letter-spacing: 0.04em; line-height: 1.8; }
+.kw-menu--access { margin-block-start: 0; margin-block-end: 1.6em; padding: clamp(20px, 5vw, 28px); border-radius: 16px; }
+.kw-menu--access .kw-menu__badge { font-size: clamp(1.1rem, 4.6vw, 1.32rem); }
 
 /* メディア掲載・紹介実績 */
 .section--media { padding-block: clamp(56px, 9vh, 120px); }
