@@ -3160,3 +3160,5 @@ body.is-modal-open { overflow: hidden; }
 .price-card--block { width: auto; flex: initial; scroll-snap-align: none; height: 100%; }
 .pricegroup--first .price-card--block { max-width: 560px; }
 .price-card--add { background: linear-gradient(140deg, rgba(26,79,156,0.09), rgba(255,255,255,0.14)); }
+.pricegroup__subnote { margin: clamp(18px,3.5vw,24px) 0 0.9em; color: var(--ink-mute); font-size: clamp(0.84rem,3.3vw,0.92rem); letter-spacing: 0.04em; font-weight: 500; }
+.pricegroup--first .pricegroup__grid .price-card--block { max-width: none; }
