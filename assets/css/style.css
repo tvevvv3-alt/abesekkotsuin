@@ -3162,3 +3162,7 @@ body.is-modal-open { overflow: hidden; }
 .price-card--add { background: linear-gradient(140deg, rgba(26,79,156,0.09), rgba(255,255,255,0.14)); }
 .pricegroup__subnote { margin: clamp(18px,3.5vw,24px) 0 0.9em; color: var(--ink-mute); font-size: clamp(0.84rem,3.3vw,0.92rem); letter-spacing: 0.04em; font-weight: 500; }
 .pricegroup--first .pricegroup__grid .price-card--block { max-width: none; }
+.pricegroup__head--2nd { margin-block-start: clamp(36px, 6.5vw, 58px); }
+.pricegroup__caution { margin: 1.1em 0 0; padding: 0.75em 1em; background: rgba(26,79,156,0.06); border-inline-start: 3px solid rgba(26,79,156,0.42); border-radius: 8px; color: var(--ink-soft); font-size: clamp(0.82rem,3.2vw,0.9rem); line-height: 1.7; letter-spacing: 0.02em; }
+.pricegroup__caution strong { color: var(--field); font-weight: 600; }
+.pricegroups--other { margin-block-start: clamp(30px, 6vw, 50px); }
