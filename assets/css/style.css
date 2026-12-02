@@ -2897,7 +2897,7 @@ body.is-modal-open { overflow: hidden; }
 /* --- 2つのアプローチ (対比カード + 理念 + 詳しく見る) --- */
 .approach { list-style:none; margin: clamp(24px,5.5vw,36px) 0 0; padding:0; display:flex; flex-direction:column; gap: clamp(10px,2.8vw,16px); align-items:stretch; }
 .approach__card { background:#fff; border:1px solid var(--line); border-radius:18px; overflow:hidden; box-shadow:0 14px 40px -30px rgba(14,39,68,0.4); }
-.approach__media { margin:0; aspect-ratio:1/1; overflow:hidden; background:var(--paper-2); }
+.approach__media { margin:0; aspect-ratio:4/3; overflow:hidden; background:var(--paper-2); }
 .approach__media img { width:100%; height:100%; object-fit:cover; display:block; }
 .approach__body { padding: clamp(18px,4.5vw,26px); }
 .approach__no { display:inline-block; font-size:0.72rem; font-weight:700; letter-spacing:0.12em; color:var(--field); background:rgba(26,79,156,0.08); border:1px solid rgba(26,79,156,0.2); border-radius:999px; padding:0.35em 0.9em; }
@@ -2921,6 +2921,222 @@ body.is-modal-open { overflow: hidden; }
 @media (min-width:860px){
   .approach { flex-direction:row; align-items:stretch; }
   .approach__card { flex:1 1 0; display:flex; flex-direction:column; }
-  .approach__media { aspect-ratio:1/1; }
+  .approach__media { aspect-ratio:4/3; }
   .approach__plus { align-self:center; }
 }
+
+/* =========================================================================
+   Apple-style horizontal carousel (reusable) — .hcar + ‹ › arrows
+   ========================================================================= */
+.hcar { margin-top: clamp(22px, 5vw, 32px); }
+.hcar__track {
+  list-style: none; margin: 0; padding: 4px 2px 8px; display: flex;
+  gap: clamp(12px, 3vw, 18px);
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.hcar__track::-webkit-scrollbar { display: none; }
+.hcar__item { flex: 0 0 clamp(216px, 74vw, 280px); scroll-snap-align: start; display: flex; }
+.hcar__nav { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+.hcar__btn {
+  width: 42px; height: 42px; border-radius: 50%; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(20,32,44,0.07); border: none; color: var(--ink); cursor: pointer;
+  transition: background 0.2s var(--ease), opacity 0.2s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.hcar__btn:hover { background: rgba(20,32,44,0.13); }
+.hcar__btn:active { background: rgba(20,32,44,0.18); }
+.hcar__btn:disabled { opacity: 0.3; cursor: default; }
+.hcar__btn span { width: 9px; height: 9px; display: block; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; }
+.hcar__btn--prev span { transform: rotate(135deg); margin-left: 4px; }
+.hcar__btn--next span { transform: rotate(-45deg); margin-right: 4px; }
+@media (min-width: 680px) { .hcar__item { flex-basis: clamp(248px, 31%, 300px); } }
+
+/* Vertical article card used inside the carousel */
+.acard {
+  display: flex; flex-direction: column; width: 100%; text-decoration: none;
+  background: #fff; border: 1px solid rgba(28,58,94,0.09); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 12px 30px -24px rgba(20,32,44,0.5);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+.acard:hover { transform: translateY(-3px); border-color: rgba(47,116,214,0.28); box-shadow: 0 18px 38px -24px rgba(20,32,44,0.55); }
+.acard__media { display: block; aspect-ratio: 4/3; overflow: hidden; background: var(--paper-2); }
+.acard__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.acard__cat {
+  align-self: flex-start; margin: clamp(12px,3vw,15px) clamp(13px,3.4vw,16px) 0;
+  color: var(--field); font-weight: 600; font-size: 0.66rem; letter-spacing: 0.08em;
+  padding: 0.25em 0.72em; border-radius: 999px;
+  background: rgba(47,116,214,0.08); border: 1px solid rgba(47,116,214,0.2);
+}
+.acard__title {
+  margin: 0.55em clamp(13px,3.4vw,16px) 0; font-weight: 700; color: var(--field);
+  font-size: clamp(0.95rem, 3.8vw, 1.05rem); line-height: 1.46; letter-spacing: 0.01em;
+}
+.acard__more {
+  margin: auto clamp(13px,3.4vw,16px) clamp(13px,3.2vw,16px); padding-top: 0.9em;
+  font-size: 0.78rem; font-weight: 700; color: var(--field);
+}
+
+/* --- reasons as Apple-style carousel cards --- */
+.hcar__item > * { width: 100%; }
+.hcar--reasons .hcar__item { flex-basis: clamp(262px, 85vw, 360px); }
+.hcar--reasons .reason { display: flex; flex-direction: column; height: 100%; }
+.hcar--reasons .reason__media { aspect-ratio: 16/10; min-height: 0; }
+@media (min-width: 680px) { .hcar--reasons .hcar__item { flex-basis: clamp(320px, 42%, 400px); } }
+
+/* --- price cards as Apple-style carousel --- */
+.hcar--prices .hcar__item { flex-basis: clamp(248px, 80vw, 300px); }
+@media (min-width: 680px) { .hcar--prices .hcar__item { flex-basis: clamp(240px, 30%, 290px); } }
+
+/* --- voices as Apple-style carousel --- */
+.hcar--voices .hcar__item { flex-basis: clamp(238px, 78vw, 300px); }
+@media (min-width: 680px) { .hcar--voices .hcar__item { flex-basis: clamp(258px, 32%, 320px); } }
+.section--voice .hcar { margin-top: clamp(22px, 5vw, 32px); }
+
+/* --- device cards as Apple-style carousel --- */
+.section--s7 .hcar { margin-top: clamp(32px, 7vw, 56px); }
+.hcar--devices .hcar__item { flex-basis: clamp(190px, 60vw, 230px); }
+@media (min-width: 680px) { .hcar--devices .hcar__item { flex-basis: clamp(198px, 24%, 240px); } }
+.devcard {
+  display: flex; flex-direction: column; height: 100%; text-align: center;
+  background: #fff; border: 1px solid rgba(28,58,94,0.09); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 12px 30px -24px rgba(20,32,44,0.5);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.devcard:hover { transform: translateY(-3px); box-shadow: 0 18px 38px -24px rgba(20,32,44,0.55); }
+.devcard__media { display: block; aspect-ratio: 1/1; background: linear-gradient(180deg,#f3f8fd,#e9f1fa); overflow: hidden; }
+.devcard__media img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 11%; box-sizing: border-box; }
+.devcard__name { margin: clamp(12px,3vw,15px) clamp(10px,2.6vw,14px) 0; font-weight: 700; color: var(--ink); font-size: clamp(0.92rem,3.6vw,1.02rem); letter-spacing: 0.02em; line-height: 1.4; }
+.devcard__desc { margin: 0.5em clamp(10px,2.6vw,14px) clamp(14px,3.2vw,16px); font-size: clamp(0.76rem,3vw,0.84rem); line-height: 1.7; color: var(--ink-soft); }
+
+/* =========================================================================
+   2026-12-01 — Apple-like compaction: smaller section titles + more carousels
+   ========================================================================= */
+.section__title { font-size: clamp(1.42rem, 5.3vw, 2.2rem); line-height: 1.34; letter-spacing: 0.04em; }
+.section__head { margin-block-end: clamp(18px, 3.6vw, 34px); }
+.section__sub { margin-block-start: 0.7em; font-size: clamp(0.86rem, 3.3vw, 0.98rem); }
+
+/* media & env carousels */
+.hcar--media .hcar__item { flex-basis: clamp(250px, 82vw, 320px); }
+.hcar--media .media-card { height: 100%; }
+@media (min-width: 680px) { .hcar--media .hcar__item { flex-basis: clamp(300px, 46%, 380px); } }
+.hcar--env .hcar__item { flex-basis: clamp(214px, 70vw, 268px); }
+.hcar--env .envcard { height: 100%; }
+@media (min-width: 680px) { .hcar--env .hcar__item { flex-basis: clamp(228px, 31%, 288px); } }
+
+/* tighten price cards (menu one-screen) */
+.hcar--prices .price-card { padding: clamp(16px, 4vw, 22px); }
+.hcar--prices .price-card__lead { margin-block: 0.5em 0.9em; }
+
+/* 2026-12-01b — title/sub 1-2 lines, tighter head→card, shorter reason card */
+.section__sub { margin-block-start: 0.5em; font-size: clamp(0.82rem, 3.1vw, 0.92rem); line-height: 1.6; }
+.section__head { margin-block-end: clamp(14px, 3vw, 26px); }
+.hcar--reasons .reason__media { aspect-ratio: 16/9; }
+.menu__pay { margin-block-start: 1em; }
+
+/* 2026-12-01c — titles/subs/reason-headings fit one line */
+.section__title { font-size: clamp(1.12rem, 4.4vw, 1.75rem); line-height: 1.3; letter-spacing: 0.01em; }
+.section__sub { letter-spacing: 0; font-size: clamp(0.8rem, 2.9vw, 0.9rem); }
+.reason__title { font-size: clamp(0.88rem, 3.5vw, 1.06rem); line-height: 1.4; letter-spacing: 0; }
+.approach__title { font-size: clamp(1.02rem, 4.2vw, 1.25rem); }
+
+/* 2026-12-01d — approach desc: use full width (justify, tighter) */
+.approach__desc { text-align: justify; text-justify: inter-character; letter-spacing: 0.01em; line-height: 1.85; }
+.reason__text { text-align: justify; text-justify: inter-character; }
+
+/* 2026-12-01e — approaches as carousel; reasons show more of next card */
+.hcar--approach .hcar__item { flex-basis: clamp(262px, 84vw, 400px); }
+.hcar--approach .approach__card { height: 100%; }
+@media (min-width: 680px) { .hcar--approach .hcar__item { flex-basis: clamp(320px, 46%, 440px); } }
+.hcar--reasons .hcar__item { flex-basis: clamp(252px, 77vw, 330px); }
+
+/* balance: reasons peek vs 1-line heading */
+.hcar--reasons .hcar__item { flex-basis: clamp(256px, 80vw, 336px); }
+.reason__title { font-size: clamp(0.82rem, 3.2vw, 1.0rem); letter-spacing: 0; }
+
+/* 2026-12-01f — 体幹教室 as standard header + carousel */
+.section--taikan2 { background: var(--paper); }
+.hcar--taikan .hcar__item { flex-basis: clamp(236px, 76vw, 292px); }
+@media (min-width: 680px) { .hcar--taikan .hcar__item { flex-basis: clamp(238px, 30%, 300px); } }
+.tkcard { display: flex; flex-direction: column; height: 100%; background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 12px 30px -24px rgba(20,32,44,0.5); }
+.tkcard__media { aspect-ratio: 4/3; overflow: hidden; }
+.tkcard__media--photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tkcard__media--ico { display: flex; align-items: center; justify-content: center; background: var(--grad-deep); color: #fff; }
+.tkcard__media--ico svg { width: 34%; height: 34%; opacity: 0.95; }
+.tkcard__body { padding: clamp(14px,3.6vw,18px); flex: 1 1 auto; }
+.tkcard__title { font-size: clamp(1rem,4vw,1.15rem); font-weight: 700; color: var(--ink); margin: 0 0 0.45em; letter-spacing: 0.02em; }
+.tkcard__desc { font-size: clamp(0.8rem,3.2vw,0.9rem); line-height: 1.75; color: var(--ink-soft); margin: 0; text-align: justify; }
+.tkcard__meta { margin: 0; display: flex; flex-direction: column; gap: 0.55em; }
+.tkcard__meta > div { display: flex; gap: 0.9em; align-items: baseline; }
+.tkcard__meta dt { color: var(--field); font-weight: 700; font-size: 0.8rem; min-width: 2.6em; }
+.tkcard__meta dd { margin: 0; font-size: 0.88rem; color: var(--ink); }
+
+/* =========================================================================
+   2026-12-01g — スタッフ: 正方形アイコンのカード + 全画面プロフィールモーダル
+   ========================================================================= */
+.staffcards { list-style: none; margin: clamp(22px,5vw,32px) 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px,3.4vw,18px); }
+.staffcard { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; cursor: pointer;
+  background: #fff; border: 1px solid var(--line); border-radius: 18px;
+  padding: clamp(16px,4vw,22px) clamp(12px,3vw,16px) clamp(14px,3.4vw,18px);
+  box-shadow: 0 12px 30px -24px rgba(20,32,44,0.5); transition: transform .2s var(--ease), box-shadow .2s var(--ease); font: inherit; }
+.staffcard:hover { transform: translateY(-3px); box-shadow: 0 18px 38px -24px rgba(20,32,44,0.55); border-color: rgba(26,79,156,0.25); }
+.staffcard__photo { display: block; width: clamp(96px,30vw,132px); aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: var(--paper-2); }
+.staffcard__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.staffcard__role { margin-top: clamp(12px,3vw,15px); font-size: 0.76rem; font-weight: 700; color: var(--field); letter-spacing: 0.02em; }
+.staffcard__name { font-family: var(--serif); font-size: clamp(1.05rem,4.4vw,1.3rem); font-weight: 600; color: var(--ink); margin-top: 0.25em; letter-spacing: 0.04em; }
+.staffcard__en { font-size: 0.66rem; color: var(--ink-mute); letter-spacing: 0.14em; margin-top: 0.3em; }
+.staffcard__more { display: inline-flex; align-items: center; gap: 0.4em; margin-top: clamp(10px,2.6vw,13px); font-size: 0.72rem; font-weight: 700; color: var(--field);
+  background: rgba(26,79,156,0.08); border: 1px solid rgba(26,79,156,0.18); border-radius: 999px; padding: 0.4em 0.9em; }
+@media (min-width: 640px) { .staffcards { grid-template-columns: repeat(4, 1fr); } }
+
+.staff-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: clamp(10px,3vw,24px); }
+.staff-modal[hidden] { display: none; }
+.staff-modal__scrim { position: absolute; inset: 0; background: rgba(8,16,30,0.55); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.staff-modal__sheet { position: relative; z-index: 1; width: 100%; max-width: 560px; max-height: 92vh; background: #fff; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 30px 80px -20px rgba(8,16,30,0.6); }
+.staff-modal__close { position: absolute; top: 12px; right: 12px; z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(20,32,44,0.08); cursor: pointer; }
+.staff-modal__close span { position: absolute; top: 50%; left: 50%; width: 16px; height: 2px; background: var(--ink); border-radius: 2px; }
+.staff-modal__close span:first-child { transform: translate(-50%,-50%) rotate(45deg); }
+.staff-modal__close span:last-child { transform: translate(-50%,-50%) rotate(-45deg); }
+.staff-modal__body { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: clamp(28px,7vw,44px) clamp(20px,5vw,34px) clamp(28px,7vw,40px); }
+.staff-panel[hidden] { display: none; }
+.staff-panel__head { text-align: center; }
+.staff-panel__photo { display: inline-block; width: clamp(112px,34vw,150px); aspect-ratio: 1; border-radius: 20px; overflow: hidden; background: var(--paper-2); }
+.staff-panel__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.staff-panel__role { font-size: 0.82rem; font-weight: 700; color: var(--field); margin: 1em 0 0; letter-spacing: 0.03em; }
+.staff-panel__name { font-family: var(--serif); font-size: clamp(1.4rem,6vw,1.9rem); font-weight: 600; color: var(--ink); margin: 0.25em 0 0; letter-spacing: 0.06em; }
+.staff-panel__en { display: block; font-family: var(--sans); font-size: 0.72rem; color: var(--ink-mute); letter-spacing: 0.16em; margin-top: 0.5em; }
+.staff-panel__detail { margin: clamp(22px,5.5vw,32px) 0 0; display: flex; flex-direction: column; gap: clamp(16px,4vw,22px); }
+.staff-panel__block dt { font-size: 0.78rem; font-weight: 700; color: var(--field); letter-spacing: 0.04em; padding-inline-start: 0.7em; border-inline-start: 3px solid var(--accent); margin-bottom: 0.6em; }
+.staff-panel__block dd { margin: 0; font-size: clamp(0.88rem,3.5vw,0.96rem); line-height: 1.95; color: var(--ink-soft); }
+
+/* 2026-12-01h — staff cards compact so 2x2 fits one screen */
+.staffcards { gap: clamp(10px, 2.8vw, 14px); }
+.staffcard { padding: clamp(13px,3.3vw,17px) clamp(10px,2.6vw,14px) clamp(11px,2.8vw,14px); }
+.staffcard__photo { width: clamp(74px, 22vw, 98px); border-radius: 14px; }
+.staffcard__role { margin-top: clamp(9px,2.3vw,12px); font-size: 0.71rem; }
+.staffcard__name { font-size: clamp(1rem, 4.2vw, 1.18rem); margin-top: 0.18em; }
+.staffcard__en { margin-top: 0.22em; font-size: 0.6rem; }
+.staffcard__more { margin-top: clamp(8px,2.1vw,11px); font-size: 0.68rem; padding: 0.34em 0.8em; }
+
+/* 2026-12-01i — お支払い/注記を1行に */
+.menu__pay, .menu__note { font-size: clamp(0.78rem, 3vw, 0.88rem); letter-spacing: 0; }
+
+/* 2026-12-02 — compact symptom cards (profile-like) + compact device cards */
+.symcats { gap: clamp(9px, 2.6vw, 13px); }
+.symcat__card { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(12px,3vw,16px) clamp(9px,2.4vw,13px); }
+.symcat__ico { width: clamp(72px, 24vw, 104px); aspect-ratio: 1; margin: 0 auto 0.55em; }
+.symcat__no { top: clamp(10px,2.6vw,14px); left: clamp(10px,2.6vw,14px); font-size: 0.72rem; }
+.symcat__name { font-size: clamp(0.9rem, 3.7vw, 1.04rem); }
+.symcat__desc { font-size: clamp(0.72rem, 2.9vw, 0.8rem); margin-top: 0.3em; line-height: 1.55; }
+.symcat__more { margin-top: 0.6em; font-size: 0.68rem; }
+.symcat__detail { text-align: left; }
+
+.hcar--devices .hcar__item { flex-basis: clamp(176px, 54vw, 208px); }
+@media (min-width: 680px) { .hcar--devices .hcar__item { flex-basis: clamp(180px, 23%, 216px); } }
+.devcard__media { aspect-ratio: 4/3; }
+.devcard__media img { padding: 8%; }
+.devcard__name { font-size: clamp(0.86rem, 3.4vw, 0.96rem); margin-top: clamp(10px,2.6vw,13px); }
+.devcard__desc { font-size: clamp(0.73rem, 2.85vw, 0.8rem); line-height: 1.5; margin-top: 0.4em; margin-left: clamp(8px,2.2vw,11px); margin-right: clamp(8px,2.2vw,11px); }
+.devcard__name { font-size: clamp(0.78rem, 3vw, 0.88rem); line-height: 1.4; letter-spacing: 0; margin-left: clamp(8px,2.2vw,11px); margin-right: clamp(8px,2.2vw,11px); word-break: keep-all; overflow-wrap: anywhere; }

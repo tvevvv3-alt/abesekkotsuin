@@ -463,6 +463,52 @@
     });
   })();
 
+  /* ---- スタッフ プロフィール モーダル ---- */
+  (function () {
+    var modal = document.getElementById("staffModal");
+    if (!modal) return;
+    var panels = modal.querySelectorAll(".staff-panel");
+    function show(key) {
+      panels.forEach(function (p) { p.hidden = (p.getAttribute("data-staff-panel") !== key); });
+      modal.hidden = false; document.body.classList.add("is-modal-open");
+      var body = modal.querySelector(".staff-modal__body"); if (body) body.scrollTop = 0;
+      var c = modal.querySelector(".staff-modal__close"); if (c) c.focus();
+    }
+    function close() { modal.hidden = true; document.body.classList.remove("is-modal-open"); }
+    document.querySelectorAll("[data-staff-open]").forEach(function (btn) {
+      btn.addEventListener("click", function () { show(btn.getAttribute("data-staff-open")); });
+    });
+    modal.querySelectorAll("[data-staff-close]").forEach(function (el) { el.addEventListener("click", close); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) close(); });
+  })();
+
+  /* ---- Apple-style horizontal carousels (peek + ‹ › arrows) ---- */
+  document.querySelectorAll("[data-hcar]").forEach(function (car) {
+    var track = car.querySelector(".hcar__track");
+    var prev = car.querySelector(".hcar__btn--prev");
+    var next = car.querySelector(".hcar__btn--next");
+    if (!track || !prev || !next) return;
+    function step() {
+      var item = track.querySelector(".hcar__item");
+      var gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 0;
+      return item ? item.getBoundingClientRect().width + gap : track.clientWidth * 0.8;
+    }
+    function update() {
+      var max = track.scrollWidth - track.clientWidth - 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max;
+    }
+    prev.addEventListener("click", function () {
+      track.scrollBy({ left: -step(), behavior: reduceMotion ? "auto" : "smooth" });
+    });
+    next.addEventListener("click", function () {
+      track.scrollBy({ left: step(), behavior: reduceMotion ? "auto" : "smooth" });
+    });
+    track.addEventListener("scroll", function () { window.requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  });
+
   /* ---- Smooth anchor offset for fixed header (in-page links) ---- */
   document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     a.addEventListener("click", function (e) {
