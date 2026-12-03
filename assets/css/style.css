@@ -3219,3 +3219,12 @@ body.is-modal-open { overflow: hidden; }
   .section--menu .hcar--prices .hcar__nav { display: none; }
   .pricegroup--first .price-card--block { max-width: 560px; }
 }
+
+/* ===== 通院環境：コンパクトな縦リスト（一画面に収める） ===== */
+.envlist { list-style:none; margin: clamp(20px,4.5vw,30px) auto 0; padding:0; max-width: 680px; display:flex; flex-direction:column; gap: clamp(10px,2.6vw,13px); }
+.envrow { display:flex; align-items:center; gap: clamp(13px,3.6vw,18px); background:#fff; border:1px solid var(--line); border-radius:14px; padding: clamp(13px,3.2vw,17px) clamp(14px,3.6vw,18px); }
+.envrow__ico { flex:none; width: clamp(46px,12vw,56px); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; background: rgba(47,116,214,0.1); color: var(--field); }
+.envrow__ico svg { width:50%; height:50%; }
+.envrow__body { min-width:0; }
+.envrow__name { margin:0 0 0.22em; font-size: clamp(0.98rem,4vw,1.12rem); font-weight:700; color:var(--ink); letter-spacing:0.02em; }
+.envrow__desc { margin:0; font-size: clamp(0.82rem,3.2vw,0.9rem); line-height:1.65; color:var(--ink-soft); }
