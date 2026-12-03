@@ -3228,3 +3228,10 @@ body.is-modal-open { overflow: hidden; }
 .envrow__body { min-width:0; }
 .envrow__name { margin:0 0 0.22em; font-size: clamp(0.98rem,4vw,1.12rem); font-weight:700; color:var(--ink); letter-spacing:0.02em; }
 .envrow__desc { margin:0; font-size: clamp(0.82rem,3.2vw,0.9rem); line-height:1.65; color:var(--ink-soft); }
+
+/* 体幹教室：Instagramリールへのボタン */
+.tk-cta { text-align: center; margin-top: clamp(18px,4vw,26px); }
+.btn--ig { background: linear-gradient(120deg, #feda75, #d62976 45%, #962fbf 75%, #4f5bd5); color:#fff; font-weight:700; letter-spacing:0.04em; box-shadow: 0 10px 26px -12px rgba(150,47,191,0.6); }
+.btn--ig:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -12px rgba(150,47,191,0.7); }
+.btn--ig .btn-ig__ico { display:inline-flex; }
+.btn--ig .btn-ig__ico svg { width:1.2em; height:1.2em; }
