@@ -3158,5 +3158,64 @@ body.is-modal-open { overflow: hidden; }
 .pricegroup__grid { display: grid; grid-template-columns: 1fr; gap: clamp(14px, 3vw, 20px); }
 @media (min-width: 720px) { .pricegroup__grid { grid-template-columns: repeat(3, 1fr); align-items: start; } }
 .price-card--block { width: auto; flex: initial; scroll-snap-align: none; height: 100%; }
-.pricegroup--first .price-card--block { max-width: 560px; }
+.pricegroup--first .price-card--block { max-width: none; }
 .price-card--add { background: linear-gradient(140deg, rgba(26,79,156,0.09), rgba(255,255,255,0.14)); }
+.pricegroup__subnote { margin: clamp(18px,3.5vw,24px) 0 0.9em; color: var(--ink-mute); font-size: clamp(0.84rem,3.3vw,0.92rem); letter-spacing: 0.04em; font-weight: 500; }
+.pricegroup--first .pricegroup__grid .price-card--block { max-width: none; }
+.pricegroup__head--2nd { margin-block-start: clamp(36px, 6.5vw, 58px); }
+.pricegroup__caution { margin: 1.1em 0 0; padding: 0.75em 1em; background: rgba(26,79,156,0.06); border-inline-start: 3px solid rgba(26,79,156,0.42); border-radius: 8px; color: var(--ink-soft); font-size: clamp(0.82rem,3.2vw,0.9rem); line-height: 1.7; letter-spacing: 0.02em; }
+.pricegroup__caution strong { color: var(--field); font-weight: 600; }
+.pricegroups--other { margin-block-start: clamp(30px, 6vw, 50px); }
+/* 初回/再診 併記カード：縦積みで値を1行に */
+.price-card--dual .price-list__row { flex-direction: column; align-items: stretch; gap: 0.2em; padding-block: 0.7em; }
+.price-card--dual .price-list__k { font-size: 0.8rem; color: var(--ink-mute); letter-spacing: 0.1em; }
+.price-card--dual .price-list__v { text-align: left; white-space: nowrap; font-size: clamp(0.9rem, 3.6vw, 1.0rem); }
+.pricegroup__head--other { margin-block-start: clamp(34px, 6.5vw, 56px); }
+
+/* ===== ブログ：2行×横スクロールの一覧（プロフィール風コンパクト） ===== */
+.blogshelf {
+  margin-top: clamp(22px, 5vw, 32px);
+  display: grid; grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: minmax(45%, 1fr);
+  gap: clamp(12px, 3vw, 18px);
+  overflow-x: auto; scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding-bottom: 4px; scroll-padding-inline: var(--gut);
+}
+.blogshelf::-webkit-scrollbar { display: none; }
+.blogshelf .acard { scroll-snap-align: start; height: 100%; }
+.blogshelf .acard__media { aspect-ratio: 16/10; }
+.blogshelf .acard__cat { margin: clamp(10px,2.6vw,13px) clamp(11px,3vw,14px) 0; font-size: 0.6rem; padding: 0.22em 0.64em; }
+.blogshelf .acard__title {
+  margin: 0.45em clamp(11px,3vw,14px) clamp(12px,3vw,15px);
+  font-size: clamp(0.82rem, 3.3vw, 0.95rem); line-height: 1.42;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.blogshelf .acard__more { display: none; }
+@media (min-width: 720px) { .blogshelf { grid-auto-columns: minmax(23.5%, 1fr); } }
+/* 料金カルーセルを注釈ボックス（narrowコンテナ）と左右を揃える */
+.section--menu .hcar--prices { box-sizing: border-box; width: 100%; max-width: 760px; margin-inline: auto; padding-inline: var(--gut); }
+
+/* ===== 患者様の声：施術の流れ風のコンパクト縦リスト ===== */
+.voicelist { list-style:none; margin: clamp(18px,4vw,26px) 0 0; padding:0; display:flex; flex-direction:column; gap: clamp(9px,2.4vw,12px); }
+.voicerow { display:flex; align-items:flex-start; gap: clamp(8px,2.6vw,13px); background:#fff; border:1px solid var(--line); border-radius:14px; padding: clamp(11px,2.8vw,15px) clamp(13px,3.4vw,17px); }
+.voicerow__mark { flex:none; font-family: Georgia, 'Times New Roman', serif; font-size: 1.9rem; line-height:1; color: rgba(26,79,156,0.26); margin-top: 0.06em; }
+.voicerow__body { min-width:0; }
+.voicerow__quote { margin:0; font-size: clamp(0.86rem,3.4vw,0.96rem); line-height:1.62; color:var(--ink); font-weight:500; letter-spacing:0.01em; }
+.voicerow__who { display:block; margin-top:0.45em; font-size: clamp(0.72rem,2.9vw,0.8rem); font-weight:700; color:var(--field); letter-spacing:0.03em; }
+.section--voice .voice__disc { margin-top: clamp(12px,3vw,16px); }
+.section--voice .voice__cta { margin-top: clamp(14px,3.4vw,18px); }
+
+/* ===== PC：料金カルーセルを横スクロールなしの3列グリッドに ===== */
+@media (min-width: 900px) {
+  .section--menu .container--narrow { max-width: 960px; }
+  .section--menu .hcar--prices { max-width: 960px; }
+  .section--menu .hcar--prices .hcar__track {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: clamp(16px, 2vw, 24px); overflow: visible;
+  }
+  .section--menu .hcar--prices .hcar__item { width: auto; flex: initial; }
+  .section--menu .hcar--prices .hcar__nav { display: none; }
+  .pricegroup--first .price-card--block { max-width: 560px; }
+}
