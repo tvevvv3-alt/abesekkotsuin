@@ -1130,6 +1130,7 @@ export default function BookingWizard() {
               const label = s.patient_name || s.name;
               const desc = s.short_desc || s.description;
               const hero = s.recommended && !stopped; // 主役カード（迷ったらコレ）
+              const ribbon = !hero && !stopped && !!s.badge; // 自作バッジを「迷ったらコレ」風の上部リボンで表示
               const priceLabel = s.price_note?.trim() || menuPriceLabel(s.id);
               return (
                 <button
@@ -1138,6 +1139,8 @@ export default function BookingWizard() {
                   className={`relative flex w-full items-stretch text-left transition ${
                     hero
                       ? "mt-1.5 gap-3.5 rounded-2xl border-2 border-amber-400 bg-gradient-to-b from-amber-50 to-white p-4 pt-6 shadow-md active:bg-amber-100/60"
+                      : ribbon
+                      ? "mt-1.5 gap-3 rounded-2xl border border-slate-200 bg-white p-3 pt-5 active:bg-slate-50"
                       : "gap-3 rounded-2xl border border-slate-200 bg-white p-3 active:bg-slate-50"
                   }`}
                 >
@@ -1146,11 +1149,16 @@ export default function BookingWizard() {
                       ★ 迷ったらコレ！
                     </span>
                   )}
+                  {ribbon && (
+                    <span className="absolute -top-3 left-3 z-10 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 px-3.5 py-1 text-[12.5px] font-black text-white shadow-md ring-2 ring-white">
+                      {s.badge}
+                    </span>
+                  )}
                   <MenuThumb service={s} big={hero} />
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className={`font-bold text-slate-900 ${hero ? "text-[17px] leading-snug" : ""}`}>{label}</span>
-                      {!hero && <MenuBadge service={s} stopped={stopped} />}
+                      {!hero && !ribbon && <MenuBadge service={s} stopped={stopped} />}
                       {hero && stopped && <MenuBadge service={s} stopped={stopped} />}
                     </div>
                     {desc && (
