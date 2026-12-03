@@ -325,6 +325,8 @@ export default function ShiftBoard() {
     w.document.close();
   };
   function openDay(ds: string) {
+    // 既に同じ日を編集中なら、ドラフト（入力中の微調整）を作り直さない＝途中入力が消えるのを防ぐ
+    if (edit === ds) return;
     const day = shiftsByDate.get(ds) ?? [];
     const span = bhSpan(ds); // 営業時間ベースの既定
     const split = bhByWd.get(new Date(ds + "T00:00:00").getDay())?.seg1_end ?? 780;
@@ -909,7 +911,7 @@ export default function ShiftBoard() {
                   <div key={m.id} className={`rounded-lg border p-2 ${dr.on ? "border-slate-300 bg-slate-50" : "border-slate-100"}`}>
                     <div className="flex items-center gap-2">
                       <label className="flex flex-1 items-center gap-2">
-                        <input type="checkbox" checked={dr.on} onChange={(e) => setDraft((p) => ({ ...p, [m.id]: { ...dr, on: e.target.checked } }))} className="h-4 w-4" />
+                        <input type="checkbox" checked={dr.on} onChange={(e) => setDraft((p) => ({ ...p, [m.id]: { ...(p[m.id] ?? dr), on: e.target.checked } }))} className="h-4 w-4" />
                         <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: m.color }} />
                         <span className="text-sm font-bold text-slate-800">{m.name || "（無名）"}</span>
                         <span className="rounded bg-slate-100 px-1 text-[10px] text-slate-400">{ROLE_LABEL[m.role]}</span>
@@ -925,27 +927,27 @@ export default function ShiftBoard() {
                             {(["all", "am", "pm"] as const).map((sg) => (
                               <button key={sg} onClick={() => setDraft((p) => {
                                 const t = segTimes(edit as string, sg);
-                                return { ...p, [m.id]: { ...dr, seg: sg, start: t.start != null ? minToTime(t.start) : "", end: t.end != null ? minToTime(t.end) : "" } };
+                                return { ...p, [m.id]: { ...(p[m.id] ?? dr), seg: sg, start: t.start != null ? minToTime(t.start) : "", end: t.end != null ? minToTime(t.end) : "" } };
                               })}
                                 className={`rounded border px-2 py-1 text-[11px] font-bold ${dr.seg === sg ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 text-slate-600"}`}>
                                 {sg === "all" ? "終日" : sg === "am" ? "午前のみ" : "午後のみ"}
                               </button>
                             ))}
                             <span className="ml-1 text-[11px] text-slate-400">時刻</span>
-                            <input type="time" value={dr.start} onChange={(e) => setDraft((p) => ({ ...p, [m.id]: { ...dr, start: e.target.value } }))} className="w-[92px] rounded border border-slate-300 px-1 py-1 text-[12px]" />
+                            <input type="time" value={dr.start} onChange={(e) => setDraft((p) => ({ ...p, [m.id]: { ...(p[m.id] ?? dr), start: e.target.value } }))} className="w-[92px] rounded border border-slate-300 px-1 py-1 text-[12px]" />
                             <span className="text-slate-400">-</span>
-                            <input type="time" value={dr.end} onChange={(e) => setDraft((p) => ({ ...p, [m.id]: { ...dr, end: e.target.value } }))} className="w-[92px] rounded border border-slate-300 px-1 py-1 text-[12px]" />
+                            <input type="time" value={dr.end} onChange={(e) => setDraft((p) => ({ ...p, [m.id]: { ...(p[m.id] ?? dr), end: e.target.value } }))} className="w-[92px] rounded border border-slate-300 px-1 py-1 text-[12px]" />
                             <label className="ml-1 flex items-center gap-1 text-[12px] text-slate-600">
-                              <input type="checkbox" checked={dr.clinic} onChange={(e) => setDraft((p) => ({ ...p, [m.id]: { ...dr, clinic: e.target.checked } }))} className="h-3.5 w-3.5" />
+                              <input type="checkbox" checked={dr.clinic} onChange={(e) => setDraft((p) => ({ ...p, [m.id]: { ...(p[m.id] ?? dr), clinic: e.target.checked } }))} className="h-3.5 w-3.5" />
                               川西院
                             </label>
                           </>
                         ) : (
                           <>
                             <span className="text-[11px] text-slate-400">時間</span>
-                            <input type="time" value={dr.start} onChange={(e) => setDraft((p) => ({ ...p, [m.id]: { ...dr, start: e.target.value } }))} className="rounded border border-slate-300 px-1 py-1 text-[12px]" />
+                            <input type="time" value={dr.start} onChange={(e) => setDraft((p) => ({ ...p, [m.id]: { ...(p[m.id] ?? dr), start: e.target.value } }))} className="rounded border border-slate-300 px-1 py-1 text-[12px]" />
                             <span className="text-slate-400">-</span>
-                            <input type="time" value={dr.end} onChange={(e) => setDraft((p) => ({ ...p, [m.id]: { ...dr, end: e.target.value } }))} className="rounded border border-slate-300 px-1 py-1 text-[12px]" />
+                            <input type="time" value={dr.end} onChange={(e) => setDraft((p) => ({ ...p, [m.id]: { ...(p[m.id] ?? dr), end: e.target.value } }))} className="rounded border border-slate-300 px-1 py-1 text-[12px]" />
                           </>
                         )}
                       </div>
