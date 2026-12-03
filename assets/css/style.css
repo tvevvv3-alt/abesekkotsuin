@@ -3196,3 +3196,13 @@ body.is-modal-open { overflow: hidden; }
 @media (min-width: 720px) { .blogshelf { grid-auto-columns: minmax(23.5%, 1fr); } }
 /* 料金カルーセルを注釈ボックス（narrowコンテナ）と左右を揃える */
 .section--menu .hcar--prices { box-sizing: border-box; width: 100%; max-width: 760px; margin-inline: auto; padding-inline: var(--gut); }
+
+/* ===== 患者様の声：施術の流れ風のコンパクト縦リスト ===== */
+.voicelist { list-style:none; margin: clamp(18px,4vw,26px) 0 0; padding:0; display:flex; flex-direction:column; gap: clamp(9px,2.4vw,12px); }
+.voicerow { display:flex; align-items:flex-start; gap: clamp(8px,2.6vw,13px); background:#fff; border:1px solid var(--line); border-radius:14px; padding: clamp(11px,2.8vw,15px) clamp(13px,3.4vw,17px); }
+.voicerow__mark { flex:none; font-family: Georgia, 'Times New Roman', serif; font-size: 1.9rem; line-height:1; color: rgba(26,79,156,0.26); margin-top: 0.06em; }
+.voicerow__body { min-width:0; }
+.voicerow__quote { margin:0; font-size: clamp(0.86rem,3.4vw,0.96rem); line-height:1.62; color:var(--ink); font-weight:500; letter-spacing:0.01em; }
+.voicerow__who { display:block; margin-top:0.45em; font-size: clamp(0.72rem,2.9vw,0.8rem); font-weight:700; color:var(--field); letter-spacing:0.03em; }
+.section--voice .voice__disc { margin-top: clamp(12px,3vw,16px); }
+.section--voice .voice__cta { margin-top: clamp(14px,3.4vw,18px); }
