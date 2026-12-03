@@ -352,14 +352,17 @@ export default function ShiftBoard() {
         clinic: sh?.clinic === "kawanishi",
       };
     });
-    // 院全体の休診状態を反映
+    // 院全体の休診状態を反映。午前/午後は「その区分の時間帯ぴったり」の休診のときだけ。
+    // （ボードで入れた一部時間帯の休診を、午前/午後まるごと休診と誤認しないため）
     const cls = closuresByDate.get(ds) ?? [];
+    const amSeg = segTimes(ds, "am");
+    const pmSeg = segTimes(ds, "pm");
     const fullCl = cls.find((c) => c.start_min == null);
     setDayClosure(
       fullCl
         ? ((fullCl.reason ?? "").trim() === "院内研修" ? "training" : "full")
-        : cls.some((c) => closureLabel(c) === "午前休診") ? "am"
-        : cls.some((c) => closureLabel(c) === "午後休診") ? "pm"
+        : cls.some((c) => c.start_min === amSeg.start && c.end_min === amSeg.end) ? "am"
+        : cls.some((c) => c.start_min === pmSeg.start && c.end_min === pmSeg.end) ? "pm"
         : "none"
     );
     setDraft(d); setEdit(ds);
@@ -551,8 +554,21 @@ export default function ShiftBoard() {
       if (workStaffIds.length) {
         await supabase.from("closures").delete().eq("date", target).is("service_id", null).in("staff_id", workStaffIds);
       }
-      // 院全体の休診（予約側の closures と共通）
-      await supabase.from("closures").delete().eq("date", target).is("staff_id", null).is("service_id", null);
+      // 院全体の休診（予約側の closures と共通）。
+      // シフトの「終日/午前/午後/院内研修」で管理する分だけを置き換え、
+      // ボードで入れた時間帯指定の休診（例：14:00-15:00 だけ休診）は消さない。
+      const amSeg = segTimes(target, "am");
+      const pmSeg = segTimes(target, "pm");
+      const { data: zenCls } = await supabase.from("closures").select("id, start_min, end_min")
+        .eq("date", target).is("staff_id", null).is("service_id", null);
+      const managedIds = ((zenCls as { id: string; start_min: number | null; end_min: number | null }[] | null) ?? [])
+        .filter((c) =>
+          c.start_min == null || // 終日・院内研修
+          (c.start_min === amSeg.start && c.end_min === amSeg.end) || // 午前休診
+          (c.start_min === pmSeg.start && c.end_min === pmSeg.end)    // 午後休診
+        )
+        .map((c) => c.id);
+      if (managedIds.length) await supabase.from("closures").delete().in("id", managedIds);
       if (dayClosure !== "none") {
         const isFull = dayClosure === "full" || dayClosure === "training";
         const t = isFull ? { start: null, end: null } : segTimes(target, dayClosure as "am" | "pm");
