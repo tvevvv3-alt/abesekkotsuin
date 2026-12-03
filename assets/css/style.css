@@ -3194,3 +3194,5 @@ body.is-modal-open { overflow: hidden; }
 }
 .blogshelf .acard__more { display: none; }
 @media (min-width: 720px) { .blogshelf { grid-auto-columns: minmax(23.5%, 1fr); } }
+/* 料金カルーセルを注釈ボックス（narrowコンテナ）と左右を揃える */
+.section--menu .hcar--prices { box-sizing: border-box; width: 100%; max-width: 760px; margin-inline: auto; padding-inline: var(--gut); }
