@@ -419,6 +419,11 @@ export default function ServicesAdmin() {
                       新規停止
                     </span>
                   )}{" "}
+                  {s.badge && (
+                    <span className="rounded-full px-2 py-0.5 align-middle text-[10px] font-bold" style={{ backgroundColor: "#f4edda", color: "#a9822f" }}>
+                      {s.badge}
+                    </span>
+                  )}{" "}
                   <span className="text-xs font-normal text-slate-400">
                     {s.category}・約{totalDuration(s.steps)}分
                   </span>
