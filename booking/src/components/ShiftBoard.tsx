@@ -547,12 +547,13 @@ export default function ShiftBoard() {
       await supabase.from("shifts").delete().eq("date", target);
       const rows = draftRows(target);
       if (rows.length) await supabase.from("shifts").insert(rows);
-      // ★出勤にした施術者の「個別お休み登録」を消す（シフトの時間を正にする＝午前/午後休診の食い違いを解消）
+      // ★出勤にした施術者の「終日お休み登録」だけを消す（出勤なのに終日休みの食い違いを解消）。
+      //   ボードで入れた“時間帯だけの休診”（start_min あり）は消さない＝意図した部分休診を残す。
       const workStaffIds = rows
         .map((r) => nameToStaff.get((memberById.get(r.member_id)?.name || "").trim()))
         .filter((x): x is string => !!x);
       if (workStaffIds.length) {
-        await supabase.from("closures").delete().eq("date", target).is("service_id", null).in("staff_id", workStaffIds);
+        await supabase.from("closures").delete().eq("date", target).is("service_id", null).is("start_min", null).in("staff_id", workStaffIds);
       }
       // 院全体の休診（予約側の closures と共通）。
       // シフトの「終日/午前/午後/院内研修」で管理する分だけを置き換え、
