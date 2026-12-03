@@ -3206,3 +3206,16 @@ body.is-modal-open { overflow: hidden; }
 .voicerow__who { display:block; margin-top:0.45em; font-size: clamp(0.72rem,2.9vw,0.8rem); font-weight:700; color:var(--field); letter-spacing:0.03em; }
 .section--voice .voice__disc { margin-top: clamp(12px,3vw,16px); }
 .section--voice .voice__cta { margin-top: clamp(14px,3.4vw,18px); }
+
+/* ===== PC：料金カルーセルを横スクロールなしの3列グリッドに ===== */
+@media (min-width: 900px) {
+  .section--menu .container--narrow { max-width: 960px; }
+  .section--menu .hcar--prices { max-width: 960px; }
+  .section--menu .hcar--prices .hcar__track {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: clamp(16px, 2vw, 24px); overflow: visible;
+  }
+  .section--menu .hcar--prices .hcar__item { width: auto; flex: initial; }
+  .section--menu .hcar--prices .hcar__nav { display: none; }
+  .pricegroup--first .price-card--block { max-width: 560px; }
+}
