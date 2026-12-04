@@ -1550,9 +1550,11 @@ export default function BookingWizard() {
                         className="flex cursor-pointer items-center gap-3 rounded-xl border p-2.5 transition active:opacity-90"
                         style={{
                           borderColor: parentTsuden ? GOLD : "#e2e8f0",
+                          backgroundColor: parentTsuden ? "#fffdf5" : "#fff",
                           backgroundImage: `linear-gradient(${parentTsuden ? "rgba(255,253,245,0.62)" : "rgba(255,255,255,0.66)"}, ${parentTsuden ? "rgba(255,253,245,0.62)" : "rgba(255,255,255,0.66)"}), url('/parent-tsuden.jpg')`,
-                          backgroundSize: "cover",
-                          backgroundPosition: "center",
+                          backgroundSize: "cover, contain",
+                          backgroundRepeat: "no-repeat, no-repeat",
+                          backgroundPosition: "center, center",
                         }}
                       >
                         {/* 本体は隠し、見た目は自前。未チェックでも薄い✓が透けて見える */}
