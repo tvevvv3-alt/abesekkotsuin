@@ -1467,24 +1467,6 @@ export default function BookingWizard() {
                     🌙 20:30以降は「時間外料金」になります。<br />
                     通常料金に ＋一般 ¥{jikangai.ippan.toLocaleString()}／学生 ¥{jikangai.gakusei.toLocaleString()} が加算されます。
                   </div>
-                  {/* 時間外の料金＝通常料金＋割増（一般＋2,750円／学生＋550円）。学生/一般・初診/再診で表示 */}
-                  {!isClass && !isPersonal && selectedStaff && staffMenuPrice ? (
-                    <div className="mb-2 grid grid-cols-1 gap-1.5 px-1 sm:grid-cols-2">
-                      {(initialOnly
-                        ? ([["初診", staffMenuPrice.initialIppan, staffMenuPrice.initialGakusei]] as const)
-                        : ([["初診", staffMenuPrice.initialIppan, staffMenuPrice.initialGakusei], ["再診", staffMenuPrice.repeatIppan, staffMenuPrice.repeatGakusei]] as const)
-                      ).map(([label, ippan, gakusei]) => (
-                        <div key={label} className="rounded-lg border px-2 py-1.5 text-center" style={{ borderColor: GOLD, background: "#fffdf5" }}>
-                          <div className="mb-0.5 text-[10px] font-bold" style={{ color: GOLD }}>{label}（時間外）</div>
-                          <div className="flex items-baseline justify-center gap-1.5">
-                            <span className="text-sm font-bold text-slate-800">学生 ¥{(gakusei + jikangai.gakusei + parentAddOn).toLocaleString()}</span>
-                            <span className="text-sm font-bold text-slate-400">〜</span>
-                            <span className="text-sm font-bold text-slate-600">一般 ¥{(ippan + jikangai.ippan + parentAddOn).toLocaleString()}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : null}
                   {/* メニューは切り替えず、最初に選んだ通常メニューのまま時間外の枠を表示・予約する */}
                   <WeekCalendar
                     serviceId={service.id}
