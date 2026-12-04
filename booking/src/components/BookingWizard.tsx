@@ -1545,10 +1545,16 @@ export default function BookingWizard() {
                   {parentTsudenEligible && (
                     <div>
                       <div className="mb-1 text-[11px] text-slate-400">オプション</div>
-                      {/* イメージ図：お子さま＝施術／保護者さまご本人＝全身通電 が一目で伝わる */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/parent-tsuden.jpg" alt="お子さまの施術中に、保護者さまご本人が全身通電を受けているイラスト" className="mb-2 w-full rounded-xl border border-slate-200" />
-                      <label className="flex cursor-pointer items-center gap-3 rounded-xl border p-2.5 transition active:opacity-90" style={{ borderColor: parentTsuden ? GOLD : "#e2e8f0", background: parentTsuden ? "#fffdf5" : "#fff" }}>
+                      {/* 背景にイメージ図（お子さま＝施術／保護者さまご本人＝全身通電）を薄く敷く。文字が読めるよう白を重ねる */}
+                      <label
+                        className="flex cursor-pointer items-center gap-3 rounded-xl border p-2.5 transition active:opacity-90"
+                        style={{
+                          borderColor: parentTsuden ? GOLD : "#e2e8f0",
+                          backgroundImage: `linear-gradient(${parentTsuden ? "rgba(255,253,245,0.80)" : "rgba(255,255,255,0.84)"}, ${parentTsuden ? "rgba(255,253,245,0.80)" : "rgba(255,255,255,0.84)"}), url('/parent-tsuden.jpg')`,
+                          backgroundSize: "cover",
+                          backgroundPosition: "center",
+                        }}
+                      >
                         {/* 本体は隠し、見た目は自前。未チェックでも薄い✓が透けて見える */}
                         <input type="checkbox" checked={parentTsuden} onChange={(e) => setParentTsuden(e.target.checked)} className="sr-only" />
                         <span
