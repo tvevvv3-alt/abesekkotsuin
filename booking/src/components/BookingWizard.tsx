@@ -1574,16 +1574,24 @@ export default function BookingWizard() {
                           ✓
                         </span>
                         <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                            <span className="text-[13px] font-bold">
-                              <span style={{ color: "#dc2626" }}>学生のお子さまの保護者様限定</span>
-                              <span className="text-slate-800">｜全身通電20分</span>
-                            </span>
-                            <span className="text-[11px] font-bold text-slate-400 line-through">¥{PARENT_TSUDEN_LIST.toLocaleString()}</span>
-                            <span className="rounded-md px-1.5 py-0.5 text-[11px] font-bold text-white" style={{ background: GOLD }}>＋¥{PARENT_TSUDEN_PRICE.toLocaleString()}</span>
+                          {/* 補足：限定条件（小さく） */}
+                          <span className="inline-block rounded px-1.5 py-0.5 text-[10px] font-bold" style={{ color: "#dc2626", background: "#fef2f2" }}>学生のお子さまの保護者さま限定</span>
+                          {/* 見出し：受けるのは保護者さまご本人だと明確に（大きく） */}
+                          <div className="mt-1 text-[15px] font-black leading-snug text-slate-900">
+                            保護者さま<span className="px-0.5 underline decoration-2 underline-offset-2" style={{ color: GOLD, textDecorationColor: GOLD }}>ご本人</span>の全身通電（20分）
                           </div>
-                          <p className="mt-0.5 text-[11px] leading-snug text-slate-500">
-                            お子さまの施術中に、保護者さまも全身ケア。ミトコンドリアの働きをサポートし、代謝向上・自律神経・睡眠の質・疲労回復・免疫機能を整える効果が期待できます。
+                          {/* 説明 */}
+                          <p className="mt-0.5 text-[11.5px] leading-snug text-slate-600">
+                            学生のお子さまの施術中に、保護者さまご本人が受けられるオプションです。
+                          </p>
+                          {/* 料金：3,300円 → 1,500円 */}
+                          <div className="mt-1.5 flex items-center gap-1.5">
+                            <span className="text-[12px] font-bold text-slate-400 line-through">¥{PARENT_TSUDEN_LIST.toLocaleString()}</span>
+                            <span className="text-[12px] font-bold text-slate-400">→</span>
+                            <span className="rounded-md px-2 py-0.5 text-[14px] font-black text-white" style={{ background: GOLD }}>¥{PARENT_TSUDEN_PRICE.toLocaleString()}</span>
+                          </div>
+                          <p className="mt-1 text-[10.5px] leading-snug text-slate-400">
+                            ミトコンドリアの働きをサポートし、代謝向上・自律神経・睡眠の質・疲労回復・免疫機能を整える効果が期待できます。
                           </p>
                         </div>
                       </label>
