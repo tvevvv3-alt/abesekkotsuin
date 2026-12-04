@@ -2721,6 +2721,15 @@ body.is-modal-open { overflow: hidden; }
   .reason__media { aspect-ratio: auto; min-height: 100%; }
   .reason:nth-child(even) .reason__media { order: 2; }
 }
+/* 選ばれる理由：2×2グリッド（番号・写真・見出しの縦カード） */
+.reasons--grid { grid-template-columns: 1fr; gap: clamp(20px, 4vw, 32px); max-width: 960px; margin-inline: auto; }
+.reasons--grid > li { list-style: none; }
+@media (min-width: 720px) { .reasons--grid { grid-template-columns: 1fr 1fr; } }
+.reasons--grid .reason { display: flex; flex-direction: column; height: 100%; }
+.reasons--grid .reason__media { aspect-ratio: 16 / 10; min-height: 0; }
+.reasons--grid .reason:nth-child(even) .reason__media { order: 0; }
+.reasons--grid .reason__body { padding: clamp(16px, 3.4vw, 24px); }
+.reasons--grid .reason__title { margin: 0.45em 0 0.55em; }
 
 /* --- 治療理念 --- */
 .statement__line--xl { font-family: var(--serif); font-size: clamp(2rem, 9vw, 3.4rem); font-weight: 500; line-height: 1.5; letter-spacing: 0.04em; }
