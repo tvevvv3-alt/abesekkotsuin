@@ -3248,3 +3248,9 @@ body.is-modal-open { overflow: hidden; }
 .btn--ig:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -12px rgba(150,47,191,0.7); }
 .btn--ig .btn-ig__ico { display:inline-flex; }
 .btn--ig .btn-ig__ico svg { width:1.2em; height:1.2em; }
+
+/* 2つのアプローチ：横スクロール廃止で両方表示（スマホ1列／PC2列） */
+.approachgrid { margin-top: clamp(20px,5vw,32px); display: grid; grid-template-columns: 1fr; gap: clamp(14px,3.6vw,20px); }
+.approachgrid .approach__card { height: 100%; display: flex; flex-direction: column; }
+.approachgrid .approach__body { flex: 1 1 auto; }
+@media (min-width: 720px) { .approachgrid { grid-template-columns: 1fr 1fr; align-items: stretch; } }
