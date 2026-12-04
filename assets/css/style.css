@@ -2721,15 +2721,19 @@ body.is-modal-open { overflow: hidden; }
   .reason__media { aspect-ratio: auto; min-height: 100%; }
   .reason:nth-child(even) .reason__media { order: 2; }
 }
-/* 選ばれる理由：2×2グリッド（番号・写真・見出しの縦カード） */
-.reasons--grid { grid-template-columns: 1fr; gap: clamp(20px, 4vw, 32px); max-width: 960px; margin-inline: auto; }
+/* 選ばれる理由：2×2で1画面に収める（常に2列・コンパクト） */
+.section--reasons { padding-block: clamp(36px, 6vh, 72px); }
+.section--reasons .section__head { margin-block-end: clamp(14px, 3vh, 28px); }
+.reasons--grid { grid-template-columns: 1fr 1fr; gap: clamp(9px, 2.2vw, 20px); max-width: 980px; margin-inline: auto; }
 .reasons--grid > li { list-style: none; }
-@media (min-width: 720px) { .reasons--grid { grid-template-columns: 1fr 1fr; } }
-.reasons--grid .reason { display: flex; flex-direction: column; height: 100%; }
+.reasons--grid .reason { display: flex; flex-direction: column; height: 100%; border-radius: 14px; }
 .reasons--grid .reason__media { aspect-ratio: 16 / 10; min-height: 0; }
 .reasons--grid .reason:nth-child(even) .reason__media { order: 0; }
-.reasons--grid .reason__body { padding: clamp(16px, 3.4vw, 24px); }
-.reasons--grid .reason__title { margin: 0.45em 0 0.55em; }
+.reasons--grid .reason__body { padding: clamp(9px, 2.3vw, 18px); }
+.reasons--grid .reason__no { font-size: clamp(1.02rem, 4.4vw, 1.55rem); }
+.reasons--grid .reason__no::after { width: 20px; margin-inline-start: 8px; }
+.reasons--grid .reason__title { font-size: clamp(0.82rem, 3.3vw, 1.16rem); line-height: 1.38; margin: 0.3em 0 0.35em; letter-spacing: 0.01em; }
+.reasons--grid .reason__text { font-size: clamp(0.71rem, 2.8vw, 0.9rem); line-height: 1.6; }
 
 /* --- 治療理念 --- */
 .statement__line--xl { font-family: var(--serif); font-size: clamp(2rem, 9vw, 3.4rem); font-weight: 500; line-height: 1.5; letter-spacing: 0.04em; }
