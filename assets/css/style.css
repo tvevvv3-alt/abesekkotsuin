@@ -3257,3 +3257,7 @@ body.is-modal-open { overflow: hidden; }
 
 /* ブログ本文：締めの一文 */
 .post__closing { margin-top: 1.5em; font-family: var(--serif); font-weight: 600; font-size: clamp(1.05rem, 4.4vw, 1.3rem); color: var(--field); letter-spacing: 0.04em; line-height: 1.65; }
+
+/* ブログ本文：補足ノート（施術・体幹教室への導線） */
+.post__note { margin-top: 1.3em; padding: 0.85em 1.1em; background: rgba(47,116,214,0.07); border-inline-start: 3px solid rgba(47,116,214,0.4); border-radius: 10px; font-size: clamp(0.88rem,3.5vw,0.98rem); line-height: 1.75; color: var(--ink-soft); }
+.post__note a { color: var(--field); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
