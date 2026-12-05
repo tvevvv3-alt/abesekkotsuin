@@ -15,6 +15,13 @@ import { learnLexicon } from "@/lib/lexicon";
 const normName = (s: string | null | undefined) => (s || "").replace(/[\s　]/g, "").trim();
 const TEAL = "#0d9488";
 
+// Apple Pencil（Scribble）で入力欄にフォーカスすると iOS が画面を下げてしまう対策。
+// フォーカス後に iOS の自動スクロールが落ち着いてから、入力欄を画面中央に保つ。
+function keepInView(e: { currentTarget: HTMLElement }) {
+  const el = e.currentTarget;
+  setTimeout(() => { try { el.scrollIntoView({ block: "center", behavior: "smooth" }); } catch { /* noop */ } }, 350);
+}
+
 type ApptRow = {
   id: string;
   patient_id: string | null;
@@ -178,7 +185,7 @@ function PenTextarea({ value, onChange, placeholder, className }: {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* 症状・アプローチ：全面テキスト。ペンでタップするとその位置にカーソル。指・キーボードは通常入力 */}
-      <textarea ref={ref} value={value} onChange={(e) => onChange(e.target.value)} onPointerDown={penCaret} placeholder={placeholder} className={className} />
+      <textarea ref={ref} value={value} onChange={(e) => onChange(e.target.value)} onPointerDown={penCaret} onFocus={keepInView} placeholder={placeholder} className={className} />
       {/* 文字編集ボタン（ペンで押しても手書きにならない） */}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button type="button" style={noScribble} {...penBtn(() => insert(" "))} className={btn}>␣ スペース</button>
@@ -943,7 +950,7 @@ export default function ChartBoard() {
                             <div className="text-[10px] text-slate-400">（{WEEKDAY_LABELS[new Date(v.date + "T00:00:00").getDay()]}）</div>
                             <div className="text-[10px] text-slate-400">{minToLabel(v.start_min)}</div>
                           </button>
-                          <textarea value={d.progress} onChange={(e) => updateEntry(v.id, { progress: e.target.value })} onBlur={() => saveEntry(v)} rows={3}
+                          <textarea value={d.progress} onChange={(e) => updateEntry(v.id, { progress: e.target.value })} onBlur={() => saveEntry(v)} onFocus={keepInView} rows={3}
                             placeholder="症状・アプローチ（例）出力四肢低い→脊柱通電"
                             className="min-w-0 flex-1 resize-y rounded-md border border-slate-200 px-2 py-1 text-sm focus:border-teal-500 focus:outline-none" />
                         </div>
@@ -971,7 +978,7 @@ export default function ChartBoard() {
                             </div>
                             <div>
                               <div className="mb-0.5 text-[11px] font-bold text-teal-600">📊 症状・アプローチ</div>
-                              <textarea value={d.progress} onChange={(e) => updateEntry(v.id, { progress: e.target.value })} rows={9} placeholder="症状に対してのアプローチを横に。例）出力四肢低い→脊柱通電" className="w-full resize-y rounded-md border border-slate-200 px-2 py-1 text-sm focus:border-teal-500 focus:outline-none" />
+                              <textarea value={d.progress} onChange={(e) => updateEntry(v.id, { progress: e.target.value })} onFocus={keepInView} rows={9} placeholder="症状に対してのアプローチを横に。例）出力四肢低い→脊柱通電" className="w-full resize-y rounded-md border border-slate-200 px-2 py-1 text-sm focus:border-teal-500 focus:outline-none" />
                             </div>
                           </div>
                           <div className="border-t p-2 text-right">
