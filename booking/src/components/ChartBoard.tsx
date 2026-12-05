@@ -417,10 +417,14 @@ export default function ChartBoard() {
       p.todayStart = todayVs.length ? Math.min(...todayVs.map((v) => v.start_min)) : Infinity;
       arr.push(p);
     }
-    // 家族で名前を分けた時の“空ダブり”除去：
-    // 台帳由来（key===patient_id）で来院0の人は、同じ患者IDに来院のある別名の人がいれば重複なので隠す。
+    // 台帳由来（key===patient_id）で来院0の人は、同じ患者ID、または同じ氏名の
+    // 「来院のある人」がいれば重複なので隠す（別端末の同一人物を統合したあとの“空ダブり”も消える）。
     const pidWithVisits = new Set(arr.filter((p) => p.visits.length > 0 && p.patient_id).map((p) => p.patient_id));
-    const cleaned = arr.filter((p) => !(p.visits.length === 0 && p.patient_id && p.key === p.patient_id && pidWithVisits.has(p.patient_id)));
+    const nameWithVisits = new Set(arr.filter((p) => p.visits.length > 0).map((p) => normName(p.name)));
+    const cleaned = arr.filter((p) => !(
+      p.visits.length === 0 && p.patient_id && p.key === p.patient_id &&
+      (pidWithVisits.has(p.patient_id) || nameWithVisits.has(normName(p.name)))
+    ));
     // 当日の来院者を最上部（来院時刻の早い順）→ その他は最終来院が新しい順
     cleaned.sort((a, b) =>
       (Number(b.hasToday) - Number(a.hasToday)) ||
