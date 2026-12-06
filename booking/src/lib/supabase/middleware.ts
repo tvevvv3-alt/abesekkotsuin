@@ -37,10 +37,12 @@ export async function updateSession(request: NextRequest) {
   const isAdmin = path.startsWith("/admin");
   const isAdminLogin = path.startsWith("/admin/login");
 
-  // 管理画面（ログインページ以外）は認証必須
+  // 管理画面（ログインページ以外）は、未ログインなら自動ログインへ。
+  // スタッフはURLを開くだけでよく、ログイン画面は出ない（院の運用方針）。
   if (isAdmin && !isAdminLogin && !user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/admin/login";
+    url.pathname = "/api/admin/enter";
+    url.searchParams.set("next", path);
     return NextResponse.redirect(url);
   }
   // ログイン済みでログインページに来たらダッシュボードへ
