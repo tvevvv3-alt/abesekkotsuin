@@ -47,6 +47,10 @@ const DEFAULT_NAV: NavItem[] = [
 const navId = (n: NavItem) => n.href ?? "grp:" + n.label;
 const NAV_ORDER_KEY = "admin_nav_order_v2";
 
+// 無操作で自動ログアウトするまでの時間（3時間）
+const INACTIVITY_MS = 3 * 60 * 60 * 1000;
+const INACTIVITY_KEY = "admin_last_active";
+
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -69,10 +73,58 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   async function logout() {
     const sb = createClient();
+    try { localStorage.removeItem(INACTIVITY_KEY); } catch { /* noop */ }
     await sb.auth.signOut();
     router.replace("/admin/login");
     router.refresh();
   }
+
+  // 一定時間（3時間）操作が無ければ自動ログアウト＝次回は暗証番号が必要。
+  useEffect(() => {
+    const readLast = () => {
+      try { return parseInt(localStorage.getItem(INACTIVITY_KEY) || "0", 10) || 0; } catch { return 0; }
+    };
+    const writeNow = () => {
+      try { localStorage.setItem(INACTIVITY_KEY, String(Date.now())); } catch { /* noop */ }
+    };
+    const doLogout = async () => {
+      try { localStorage.removeItem(INACTIVITY_KEY); } catch { /* noop */ }
+      try { await createClient().auth.signOut(); } catch { /* noop */ }
+      router.replace("/admin/login");
+      router.refresh();
+    };
+
+    // 画面を開いた時点で、前回操作から時間が経ちすぎていればログアウト
+    const last = readLast();
+    if (last && Date.now() - last > INACTIVITY_MS) {
+      doLogout();
+      return;
+    }
+    writeNow();
+
+    let lastWrite = Date.now();
+    const onActivity = () => {
+      const now = Date.now();
+      if (now - lastWrite > 30000) { lastWrite = now; writeNow(); }
+    };
+    const check = () => {
+      const l = readLast();
+      if (l && Date.now() - l > INACTIVITY_MS) doLogout();
+    };
+
+    const events: (keyof WindowEventMap)[] = ["click", "keydown", "touchstart", "scroll"];
+    events.forEach((e) => window.addEventListener(e, onActivity, { passive: true }));
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
+    const iv = window.setInterval(check, 60000);
+
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, onActivity));
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
+      window.clearInterval(iv);
+    };
+  }, [router]);
 
   const isActive = (href: string) =>
     href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
