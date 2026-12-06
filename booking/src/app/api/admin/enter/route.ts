@@ -14,12 +14,17 @@ const EMAIL = (process.env.ADMIN_AUTO_EMAIL || process.env.NEXT_PUBLIC_ADMIN_EMA
 const PW = process.env.ADMIN_AUTO_PW || "tra2016";
 
 export async function GET(req: NextRequest) {
-  const loginUrl = new URL("/admin/login", req.url);
+  const fail = (code: string) =>
+    NextResponse.redirect(new URL(`/admin/login?manual=1&err=${code}`, req.url));
+
+  // ?diag=1 で原因を文字で確認できる（復旧確認用）
+  const diag = req.nextUrl.searchParams.get("diag") === "1";
 
   const admin = createAdminClient();
   if (!admin) {
-    // サービスロール未設定なら従来のログイン画面にフォールバック
-    return NextResponse.redirect(loginUrl);
+    // サービスロール未設定（SUPABASE_SERVICE_ROLE_KEY が無い）
+    if (diag) return NextResponse.json({ ok: false, step: "nokey" }, { status: 500 });
+    return fail("nokey");
   }
 
   // 固定アカウントのパスワードを既知値にそろえる（無ければ作成）
@@ -31,8 +36,9 @@ export async function GET(req: NextRequest) {
     } else {
       await admin.auth.admin.createUser({ email: EMAIL, password: PW, email_confirm: true });
     }
-  } catch {
-    return NextResponse.redirect(loginUrl);
+  } catch (e) {
+    if (diag) return NextResponse.json({ ok: false, step: "reset", detail: String(e).slice(0, 300) }, { status: 500 });
+    return fail("reset");
   }
 
   // リダイレクト応答にCookieを載せる形でサインイン
@@ -57,7 +63,9 @@ export async function GET(req: NextRequest) {
 
   const { error } = await sb.auth.signInWithPassword({ email: EMAIL, password: PW });
   if (error) {
-    return NextResponse.redirect(loginUrl);
+    if (diag) return NextResponse.json({ ok: false, step: "signin", detail: error.message }, { status: 500 });
+    return fail("signin");
   }
+  if (diag) return NextResponse.json({ ok: true, email: EMAIL });
   return res;
 }

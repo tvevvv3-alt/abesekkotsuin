@@ -42,7 +42,17 @@ export async function updateSession(request: NextRequest) {
   if (isAdmin && !isAdminLogin && !user) {
     const url = request.nextUrl.clone();
     url.pathname = "/api/admin/enter";
+    url.search = "";
     url.searchParams.set("next", path);
+    return NextResponse.redirect(url);
+  }
+  // ログイン画面に来ても、未ログインなら自動ログインへ（ブックマークが /admin/login でもOK）。
+  // ただし自動ログインに失敗したとき（?manual=1）は手動ログイン画面を出す＝ループ防止。
+  if (isAdminLogin && !user && request.nextUrl.searchParams.get("manual") !== "1") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/api/admin/enter";
+    url.search = "";
+    url.searchParams.set("next", "/admin");
     return NextResponse.redirect(url);
   }
   // ログイン済みでログインページに来たらダッシュボードへ
