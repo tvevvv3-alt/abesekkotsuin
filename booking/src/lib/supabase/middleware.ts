@@ -37,29 +37,51 @@ export async function updateSession(request: NextRequest) {
   const isAdmin = path.startsWith("/admin");
   const isAdminLogin = path.startsWith("/admin/login");
 
+  // 自動ログインを試みる共通処理。無限ループ防止のため試行回数をCookieで数え、
+  // 2回で入れなければ手動ログイン画面にフォールバックする。
+  const goEnter = (nextPath: string) => {
+    const tries = parseInt(request.cookies.get("ent_try")?.value || "0", 10) || 0;
+    if (tries >= 2) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/admin/login";
+      url.search = "";
+      url.searchParams.set("manual", "1");
+      url.searchParams.set("err", "loop");
+      const r = NextResponse.redirect(url);
+      r.cookies.set("ent_try", "", { maxAge: 0, path: "/" });
+      return r;
+    }
+    const url = request.nextUrl.clone();
+    url.pathname = "/api/admin/enter";
+    url.search = "";
+    url.searchParams.set("next", nextPath);
+    const r = NextResponse.redirect(url);
+    r.cookies.set("ent_try", String(tries + 1), { maxAge: 30, path: "/" });
+    return r;
+  };
+
   // 管理画面（ログインページ以外）は、未ログインなら自動ログインへ。
   // スタッフはURLを開くだけでよく、ログイン画面は出ない（院の運用方針）。
   if (isAdmin && !isAdminLogin && !user) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/api/admin/enter";
-    url.search = "";
-    url.searchParams.set("next", path);
-    return NextResponse.redirect(url);
+    return goEnter(path);
   }
   // ログイン画面に来ても、未ログインなら自動ログインへ（ブックマークが /admin/login でもOK）。
-  // ただし自動ログインに失敗したとき（?manual=1）は手動ログイン画面を出す＝ループ防止。
+  // ただし ?manual=1 のときは手動ログイン画面を出す＝ループ防止。
   if (isAdminLogin && !user && request.nextUrl.searchParams.get("manual") !== "1") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/api/admin/enter";
-    url.search = "";
-    url.searchParams.set("next", "/admin");
-    return NextResponse.redirect(url);
+    return goEnter("/admin");
   }
   // ログイン済みでログインページに来たらダッシュボードへ
   if (isAdminLogin && user) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin";
-    return NextResponse.redirect(url);
+    const r = NextResponse.redirect(url);
+    r.cookies.set("ent_try", "", { maxAge: 0, path: "/" });
+    return r;
+  }
+
+  // ログイン済みでダッシュボードが見えたら試行カウンタをクリア
+  if (isAdmin && !isAdminLogin && user) {
+    response.cookies.set("ent_try", "", { maxAge: 0, path: "/" });
   }
 
   return response;
