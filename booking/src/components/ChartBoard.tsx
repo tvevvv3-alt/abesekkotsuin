@@ -927,8 +927,8 @@ export default function ChartBoard() {
                   </div>
                 </div>
 
-                {/* メモの スペース/改行/1字消す を保存列へ（文字枠から離しペンの誤反応＝点を防止） */}
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                {/* メモの スペース/改行/1字消す を保存ボタンの横にまとめる（文字枠から離しペンの誤反応＝点を防止） */}
+                <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
                   <ChartEditKeys handle={intakeMemoRef} hasValue={!!intakeMemo.length} />
                   <button onClick={saveIntake} disabled={intakeSaving || !selected.patient_id} className="rounded-lg bg-teal-600 px-6 py-2 text-sm font-bold text-white active:bg-teal-700 disabled:opacity-50">{intakeSaving ? "保存中…" : "初診時ページを保存"}</button>
                 </div>
@@ -1044,13 +1044,11 @@ export default function ChartBoard() {
                   </div>
                 </div>
               </div>
-              {/* スペース/改行/1字消す を保存列へ（文字枠から離しペンの誤反応＝点を防止） */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              {/* スペース/改行/1字消す は閉じる・保存の横にまとめる（文字枠から離しペンの誤反応＝点を防止） */}
+              <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
                 <ChartEditKeys handle={progressRef} hasValue={!!(d.progress && d.progress.length)} />
-                <div className="flex gap-2">
-                  <button onClick={() => setOpenVisit(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-600 active:bg-slate-100">閉じる</button>
-                  <button onClick={() => saveEntry(v)} disabled={saving} className="rounded-lg bg-teal-600 px-6 py-2 text-sm font-bold text-white active:bg-teal-700 disabled:opacity-50">{saving ? "保存中…" : "保存"}</button>
-                </div>
+                <button onClick={() => setOpenVisit(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-600 active:bg-slate-100">閉じる</button>
+                <button onClick={() => saveEntry(v)} disabled={saving} className="rounded-lg bg-teal-600 px-6 py-2 text-sm font-bold text-white active:bg-teal-700 disabled:opacity-50">{saving ? "保存中…" : "保存"}</button>
               </div>
             </div>
           </div>
