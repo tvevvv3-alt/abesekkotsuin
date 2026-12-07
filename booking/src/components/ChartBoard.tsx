@@ -1169,10 +1169,13 @@ export default function ChartBoard() {
                   </div>
                 </div>
               </div>
-              <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-                <ChartEditKeys handle={progressRef} hasValue={!!(d.progress && d.progress.length)} />
-                <button onClick={closeVisit} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-600 active:bg-slate-100">閉じる</button>
-                <button onClick={() => saveEntry(v)} disabled={saving} className="rounded-lg bg-teal-600 px-6 py-2 text-sm font-bold text-white active:bg-teal-700 disabled:opacity-50">{saving ? "保存中…" : "保存"}</button>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <span className={`text-sm font-bold ${msg && (msg.includes("失敗") || msg.includes("必要")) ? "text-rose-600" : "text-emerald-600"}`}>{msg}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <ChartEditKeys handle={progressRef} hasValue={!!(d.progress && d.progress.length)} />
+                  <button onClick={closeVisit} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-600 active:bg-slate-100">閉じる</button>
+                  <button onClick={() => saveEntry(v)} disabled={saving} className="rounded-lg bg-teal-600 px-6 py-2 text-sm font-bold text-white active:bg-teal-700 disabled:opacity-50">{saving ? "保存中…" : "保存"}</button>
+                </div>
               </div>
             </div>
           </div>
