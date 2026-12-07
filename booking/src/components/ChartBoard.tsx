@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type TouchEvent as ReactTouchEvent } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type TouchEvent as ReactTouchEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { loadAllStaff } from "@/lib/data";
@@ -129,16 +129,18 @@ function normIntake(row: Record<string, unknown> | null): Intake {
 }
 function safeParse(s: unknown): unknown { try { return typeof s === "string" ? JSON.parse(s) : s; } catch { return null; } }
 
-// ペン（手書き変換）向けのテキスト欄。カーソル位置に スペース/改行 を挿入、
-// カーソル直前の1文字（選択中なら選択範囲）を削除できる。
-// 操作ボタンはテキスト枠から離して下に置く（ペンのScribble誤反応を防ぐ）。
-function PenTextarea({ value, onChange, placeholder, className }: {
+// ペン（手書き変換）向けのテキスト欄。スペース/改行/1字消す ボタンは
+// 誤タップ（ペンの点）防止のため、テキスト枠から離れた「保存の列」に ChartEditKeys で置く。
+type PenHandle = { insert: (s: string) => void; backspace: () => void };
+
+const PenTextarea = forwardRef<PenHandle, {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   className?: string;
-}) {
+}>(function PenTextarea({ value, onChange, placeholder, className }, apiRef) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const caretRef = useRef<number | null>(null);
   const applyAt = (make: (start: number, end: number) => { next: string; caret: number } | null) => {
     const el = ref.current;
     const hasSel = el && el.selectionStart != null;
@@ -147,22 +149,17 @@ function PenTextarea({ value, onChange, placeholder, className }: {
     const r = make(start, end);
     if (!r) return;
     onChange(r.next);
+    caretRef.current = r.caret;
     requestAnimationFrame(() => { const e2 = ref.current; if (e2) { e2.focus(); try { e2.setSelectionRange(r.caret, r.caret); } catch { /* noop */ } } });
   };
   const insert = (s: string) => applyAt((start, end) => ({ next: value.slice(0, start) + s + value.slice(end), caret: start + s.length }));
+  // backspace：選択があればその範囲、無ければカーソル直前の1文字を消す（キーボードの⌫と同じ）。
   const backspace = () => applyAt((start, end) => {
     if (start !== end) return { next: value.slice(0, start) + value.slice(end), caret: start };
     if (start > 0) return { next: value.slice(0, start - 1) + value.slice(start), caret: start - 1 };
     return null;
   });
-  // touch-none＝Apple PencilのScribbleにペンを渡さない（ボタン上で点が書かれるのを防ぐ）
-  const noScribble = { touchAction: "none" as const, WebkitUserSelect: "none" as const, userSelect: "none" as const, WebkitTouchCallout: "none" as const };
-  // ボタンをペンで押しても手書き（Scribble）にならないよう、touchstart/pointerdownを止めてから実行する
-  const penBtn = (fn: () => void) => ({
-    onTouchStart: (e: ReactTouchEvent) => { e.preventDefault(); },
-    onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => { e.preventDefault(); e.stopPropagation(); fn(); },
-  });
-  const btn = "touch-none select-none rounded-md border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 active:bg-slate-100 disabled:opacity-40";
+  useImperativeHandle(apiRef, () => ({ insert, backspace }));
   // ペンでタップした位置にカーソルを置く（Scribbleで書かずにカーソル指定）。指・マウスは従来どおり。
   const penCaret = (e: ReactPointerEvent<HTMLTextAreaElement>) => {
     if (e.pointerType !== "pen") return;
@@ -180,18 +177,28 @@ function PenTextarea({ value, onChange, placeholder, className }: {
       else if (typeof d.caretRangeFromPoint === "function") { const r = d.caretRangeFromPoint(e.clientX, e.clientY); if (r) pos = r.startOffset; }
     } catch { /* noop */ }
     if (pos == null) pos = value.length;
+    caretRef.current = pos;
     try { el.setSelectionRange(pos, pos); } catch { /* noop */ }
   };
+  const trackCaret = () => { const el = ref.current; if (el && el.selectionStart != null) caretRef.current = el.selectionStart; };
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {/* 症状・アプローチ：全面テキスト。ペンでタップするとその位置にカーソル。指・キーボードは通常入力 */}
-      <textarea ref={ref} value={value} onChange={(e) => onChange(e.target.value)} onPointerDown={penCaret} onFocus={keepInView} placeholder={placeholder} autoCorrect="off" autoCapitalize="none" autoComplete="off" spellCheck={false} className={className} />
-      {/* 文字編集ボタン（ペンで押しても手書きにならない） */}
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <button type="button" style={noScribble} {...penBtn(() => insert(" "))} className={btn}>␣ スペース</button>
-        <button type="button" style={noScribble} {...penBtn(() => insert("\n"))} className={btn}>↵ 改行</button>
-        <button type="button" style={noScribble} {...penBtn(backspace)} disabled={!value.length} className={btn}>⌫ 1字消す</button>
-      </div>
+    <textarea ref={ref} value={value} onChange={(e) => onChange(e.target.value)} onPointerDown={penCaret} onSelect={trackCaret} onKeyUp={trackCaret} onClick={trackCaret} onFocus={keepInView} placeholder={placeholder} autoCorrect="off" autoCapitalize="none" autoComplete="off" spellCheck={false} className={className} />
+  );
+});
+
+// スペース／改行／1字消す ボタン。テキスト枠から離れた「保存の列」に置き、ペンの誤反応（点）を防ぐ。
+const chartNoScribble = { touchAction: "none" as const, WebkitUserSelect: "none" as const, userSelect: "none" as const, WebkitTouchCallout: "none" as const };
+function ChartEditKeys({ handle, hasValue }: { handle: React.RefObject<PenHandle>; hasValue: boolean }) {
+  const press = (fn: () => void) => ({
+    onTouchStart: (e: ReactTouchEvent) => { e.preventDefault(); },
+    onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => { e.preventDefault(); e.stopPropagation(); fn(); },
+  });
+  const btn = "touch-none select-none rounded-md border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 active:bg-slate-100 disabled:opacity-40";
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" style={chartNoScribble} {...press(() => handle.current?.insert(" "))} className={btn}>␣ スペース</button>
+      <button type="button" style={chartNoScribble} {...press(() => handle.current?.insert("\n"))} className={btn}>↵ 改行</button>
+      <button type="button" style={chartNoScribble} {...press(() => handle.current?.backspace())} disabled={!hasValue} className={btn}>⌫ 1字消す</button>
     </div>
   );
 }
@@ -239,6 +246,8 @@ export default function ChartBoard() {
   // 初診時の補足メモ（問診票JSON内の予約キーに保存＝DB列追加不要）
   const intakeMemo = typeof intake.questionnaire["__memo"] === "string" ? (intake.questionnaire["__memo"] as string) : "";
   const setIntakeMemo = (t: string) => setIntake((it) => ({ ...it, questionnaire: { ...it.questionnaire, __memo: t } }));
+  const intakeMemoRef = useRef<PenHandle>(null);
+  const progressRef = useRef<PenHandle>(null);
   const [qSections, setQSections] = useState<QSection[]>(DEFAULT_SECTIONS);
   const [selJoint, setSelJoint] = useState<string | null>(null);
   const [jointPen, setJointPen] = useState<MarkType>("pain");
@@ -905,7 +914,7 @@ export default function ChartBoard() {
                     </div>
                     <div className="flex flex-col rounded-xl border p-3">
                       <div className="mb-1 text-sm font-bold text-slate-600">メモ（補足・申し送り）</div>
-                      <PenTextarea value={intakeMemo} onChange={setIntakeMemo}
+                      <PenTextarea ref={intakeMemoRef} value={intakeMemo} onChange={setIntakeMemo}
                         placeholder="施術内容・申し送りなど"
                         className="min-h-[320px] w-full flex-1 resize-y rounded-md border border-slate-200 px-2 py-1 text-sm focus:border-teal-500 focus:outline-none" />
                     </div>
@@ -918,7 +927,9 @@ export default function ChartBoard() {
                   </div>
                 </div>
 
-                <div className="mt-3 flex justify-end">
+                {/* メモの スペース/改行/1字消す を保存列へ（文字枠から離しペンの誤反応＝点を防止） */}
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <ChartEditKeys handle={intakeMemoRef} hasValue={!!intakeMemo.length} />
                   <button onClick={saveIntake} disabled={intakeSaving || !selected.patient_id} className="rounded-lg bg-teal-600 px-6 py-2 text-sm font-bold text-white active:bg-teal-700 disabled:opacity-50">{intakeSaving ? "保存中…" : "初診時ページを保存"}</button>
                 </div>
               </div>
@@ -1027,15 +1038,19 @@ export default function ChartBoard() {
                 <div className="flex flex-col">
                   <div className="flex flex-1 flex-col rounded-xl border p-3">
                     <div className="mb-1 text-[11px] font-bold text-teal-600">📊 症状・アプローチ</div>
-                    <PenTextarea value={d.progress} onChange={(val) => updateEntry(v.id, { progress: val })}
+                    <PenTextarea ref={progressRef} value={d.progress} onChange={(val) => updateEntry(v.id, { progress: val })}
                       placeholder="症状に対してのアプローチを横に。例）出力四肢低い→脊柱通電"
                       className="min-h-[320px] w-full flex-1 resize-y rounded-md border border-slate-200 px-2 py-1 text-sm focus:border-teal-500 focus:outline-none" />
                   </div>
                 </div>
               </div>
-              <div className="mt-3 flex justify-end gap-2">
-                <button onClick={() => setOpenVisit(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-600 active:bg-slate-100">閉じる</button>
-                <button onClick={() => saveEntry(v)} disabled={saving} className="rounded-lg bg-teal-600 px-6 py-2 text-sm font-bold text-white active:bg-teal-700 disabled:opacity-50">{saving ? "保存中…" : "保存"}</button>
+              {/* スペース/改行/1字消す を保存列へ（文字枠から離しペンの誤反応＝点を防止） */}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <ChartEditKeys handle={progressRef} hasValue={!!(d.progress && d.progress.length)} />
+                <div className="flex gap-2">
+                  <button onClick={() => setOpenVisit(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-600 active:bg-slate-100">閉じる</button>
+                  <button onClick={() => saveEntry(v)} disabled={saving} className="rounded-lg bg-teal-600 px-6 py-2 text-sm font-bold text-white active:bg-teal-700 disabled:opacity-50">{saving ? "保存中…" : "保存"}</button>
+                </div>
               </div>
             </div>
           </div>
