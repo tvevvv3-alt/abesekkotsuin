@@ -106,7 +106,6 @@ const AutoTextarea = forwardRef<PenHandle, {
       placeholder={placeholder}
       rows={2}
       autoCorrect="off"
-      autoCapitalize="none"
       autoComplete="off"
       spellCheck={false}
       className={className}

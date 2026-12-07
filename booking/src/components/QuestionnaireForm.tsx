@@ -116,7 +116,6 @@ export default function QuestionnaireForm({
             onFocus={(e) => (e.currentTarget.style.borderColor = accent)}
             onBlur={(e) => (e.currentTarget.style.borderColor = "")}
             autoCorrect="off"
-            autoCapitalize="none"
             spellCheck={false}
             className={inputCls}
           />
@@ -131,7 +130,6 @@ export default function QuestionnaireForm({
             onChange={(e) => set(f.key, e.target.value)}
             rows={2}
             autoCorrect="off"
-            autoCapitalize="none"
             spellCheck={false}
             className={`${inputCls} resize-y`}
           />
