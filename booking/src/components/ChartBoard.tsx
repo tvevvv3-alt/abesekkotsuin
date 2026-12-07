@@ -141,16 +141,30 @@ const PenTextarea = forwardRef<PenHandle, {
 }>(function PenTextarea({ value, onChange, placeholder, className }, apiRef) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const caretRef = useRef<number | null>(null);
+  // ボタン操作は「こちらで覚えたカーソル位置(caretRef)」を基準に編集する。
+  // テキスト欄へフォーカスを当て直さない＝再フォーカスによるScribbleの点やiOSのカーソルずれを防ぐ。
   const applyAt = (make: (start: number, end: number) => { next: string; caret: number } | null) => {
     const el = ref.current;
-    const hasSel = el && el.selectionStart != null;
-    const start = hasSel ? el!.selectionStart : value.length;
-    const end = hasSel ? el!.selectionEnd : value.length;
+    const focused = !!el && typeof document !== "undefined" && document.activeElement === el;
+    // 位置：フォーカス中に実選択があればそれを尊重。無ければ記録済みカーソル、最後は末尾。
+    let start: number;
+    let end: number;
+    if (focused && el!.selectionStart != null && el!.selectionStart !== el!.selectionEnd) {
+      start = el!.selectionStart;
+      end = el!.selectionEnd;
+    } else {
+      const pos = caretRef.current ?? (focused && el!.selectionStart != null ? el!.selectionStart : value.length);
+      start = pos;
+      end = pos;
+    }
     const r = make(start, end);
     if (!r) return;
     onChange(r.next);
     caretRef.current = r.caret;
-    requestAnimationFrame(() => { const e2 = ref.current; if (e2) { e2.focus(); try { e2.setSelectionRange(r.caret, r.caret); } catch { /* noop */ } } });
+    // すでにフォーカスがある時だけ見た目のカーソルを更新（新たにフォーカスを奪わない）。
+    if (focused) {
+      requestAnimationFrame(() => { const e2 = ref.current; if (e2 && document.activeElement === e2) { try { e2.setSelectionRange(r.caret, r.caret); } catch { /* noop */ } } });
+    }
   };
   const insert = (s: string) => applyAt((start, end) => ({ next: value.slice(0, start) + s + value.slice(end), caret: start + s.length }));
   // backspace：選択があればその範囲、無ければカーソル直前の1文字を消す（キーボードの⌫と同じ）。
