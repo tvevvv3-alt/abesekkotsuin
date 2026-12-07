@@ -566,28 +566,14 @@ export default function ChartBoard() {
     const cm: Record<string, ChartFields & { is_draft?: boolean }> = {};
     if (apptIds.length) {
       let rows: Record<string, unknown>[] | null = null;
-      const full = await supabase
-        .from("chart_entries")
-        .select("appointment_id, complaint, findings, progress, treatment, note, body_marks, memo_marks, is_draft")
-        .in("appointment_id", apptIds);
-      if (full.error) {
-        // memo_marks 未マイグレーションでも body_marks は残す
-        const mid = await supabase
-          .from("chart_entries")
-          .select("appointment_id, complaint, findings, progress, treatment, note, body_marks, is_draft")
-          .in("appointment_id", apptIds);
-        if (mid.error) {
-          const base = await supabase
-            .from("chart_entries")
-            .select("appointment_id, complaint, findings, progress, treatment, note")
-            .in("appointment_id", apptIds);
-          rows = (base.data as Record<string, unknown>[] | null) ?? [];
-        } else {
-          rows = (mid.data as Record<string, unknown>[] | null) ?? [];
-        }
-      } else {
-        rows = (full.data as Record<string, unknown>[] | null) ?? [];
-      }
+      // 列が欠けていても「人体図(body_marks)」だけは必ず残るよう、列を少しずつ減らして取得する。
+      // is_draft / memo_marks が未マイグレーションでも body_marks を取りこぼさない。
+      const sel = (cols: string) => supabase.from("chart_entries").select(cols).in("appointment_id", apptIds);
+      let res = await sel("appointment_id, complaint, findings, progress, treatment, note, body_marks, memo_marks, is_draft");
+      if (res.error) res = await sel("appointment_id, complaint, findings, progress, treatment, note, body_marks, memo_marks");
+      if (res.error) res = await sel("appointment_id, complaint, findings, progress, treatment, note, body_marks");
+      if (res.error) res = await sel("appointment_id, complaint, findings, progress, treatment, note");
+      rows = (res.data as Record<string, unknown>[] | null) ?? [];
       rows.forEach((r) => {
         const bm = r.body_marks;
         const mm = r.memo_marks;
