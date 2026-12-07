@@ -138,9 +138,21 @@ const PenTextarea = forwardRef<PenHandle, {
   onChange: (v: string) => void;
   placeholder?: string;
   className?: string;
-}>(function PenTextarea({ value, onChange, placeholder, className }, apiRef) {
+  autoFocusOpen?: boolean;
+}>(function PenTextarea({ value, onChange, placeholder, className, autoFocusOpen }, apiRef) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const caretRef = useRef<number | null>(null);
+  // 開いた時にカーソルを点灯させる（末尾に配置）。症状・アプローチ用。
+  useEffect(() => {
+    if (!autoFocusOpen) return;
+    const t = setTimeout(() => {
+      const el = ref.current;
+      if (!el) return;
+      try { el.focus(); const end = el.value.length; el.setSelectionRange(end, end); caretRef.current = end; } catch { /* noop */ }
+    }, 120);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // ボタン操作は「こちらで覚えたカーソル位置(caretRef)」を基準に編集する。
   // テキスト欄へフォーカスを当て直さない＝再フォーカスによるScribbleの点やiOSのカーソルずれを防ぐ。
   const applyAt = (make: (start: number, end: number) => { next: string; caret: number } | null) => {
@@ -161,10 +173,9 @@ const PenTextarea = forwardRef<PenHandle, {
     if (!r) return;
     onChange(r.next);
     caretRef.current = r.caret;
-    // すでにフォーカスがある時だけ見た目のカーソルを更新（新たにフォーカスを奪わない）。
-    if (focused) {
-      requestAnimationFrame(() => { const e2 = ref.current; if (e2 && document.activeElement === e2) { try { e2.setSelectionRange(r.caret, r.caret); } catch { /* noop */ } } });
-    }
+    // ボタンは文字枠から離れた保存列にあり onClick（ペンを離した後に発火）なので、
+    // ここでフォーカスを当て直してもScribbleの点は出ない。カーソルを常に点灯させるため再フォーカスする。
+    requestAnimationFrame(() => { const e2 = ref.current; if (e2) { e2.focus(); try { e2.setSelectionRange(r.caret, r.caret); } catch { /* noop */ } } });
   };
   const insert = (s: string) => applyAt((start, end) => ({ next: value.slice(0, start) + s + value.slice(end), caret: start + s.length }));
   // backspace：選択があればその範囲、無ければカーソル直前の1文字を消す（キーボードの⌫と同じ）。
@@ -1076,7 +1087,7 @@ export default function ChartBoard() {
                 <div className="flex flex-col">
                   <div className="flex flex-1 flex-col rounded-xl border p-3">
                     <div className="mb-1 text-[11px] font-bold text-teal-600">📊 症状・アプローチ</div>
-                    <PenTextarea ref={progressRef} value={d.progress} onChange={(val) => updateEntry(v.id, { progress: val })}
+                    <PenTextarea ref={progressRef} value={d.progress} onChange={(val) => updateEntry(v.id, { progress: val })} autoFocusOpen
                       placeholder="症状に対してのアプローチを横に。例）出力四肢低い→脊柱通電"
                       className="min-h-[320px] w-full flex-1 resize-y rounded-md border border-slate-200 px-2 py-1 text-sm focus:border-teal-500 focus:outline-none" />
                   </div>
