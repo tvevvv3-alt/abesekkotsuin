@@ -163,9 +163,9 @@ export function Pad({ label, strokes, onChange, penType, bgImg, bgNode, penColor
         )}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
           {strokes.map((s) => (
-            <polyline key={s.id} points={poly(s.pts)} fill="none" stroke={penColor ?? markColor(s.type)} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+            <polyline key={s.id} points={poly(s.pts)} fill="none" stroke={penColor ?? markColor(s.type)} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
           ))}
-          <polyline ref={liveRef} points="" fill="none" stroke={penColor ?? markColor(penType)} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ display: "none" }} />
+          <polyline ref={liveRef} points="" fill="none" stroke={penColor ?? markColor(penType)} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ display: "none" }} />
         </svg>
       </div>
     </div>
