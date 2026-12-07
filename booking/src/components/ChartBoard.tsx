@@ -131,7 +131,7 @@ function safeParse(s: unknown): unknown { try { return typeof s === "string" ? J
 
 // ペン（手書き変換）向けのテキスト欄。スペース/改行/1字消す ボタンは
 // 誤タップ（ペンの点）防止のため、テキスト枠から離れた「保存の列」に ChartEditKeys で置く。
-type PenHandle = { insert: (s: string) => void; backspace: () => void };
+type PenHandle = { insert: (s: string) => void; backspace: () => void; toggleCase: () => void };
 
 const PenTextarea = forwardRef<PenHandle, {
   value: string;
@@ -173,7 +173,24 @@ const PenTextarea = forwardRef<PenHandle, {
     if (start > 0) return { next: value.slice(0, start - 1) + value.slice(start), caret: start - 1 };
     return null;
   });
-  useImperativeHandle(apiRef, () => ({ insert, backspace }));
+  // 選択範囲（無ければカーソル直前の英字のかたまり）の大文字⇄小文字を切り替える。
+  // iPad標準の手書き（Scribble）は小文字で出るため、書いた後にこれで大文字化できる。
+  const toggleCase = () => applyAt((start, end) => {
+    let s = start;
+    let e = end;
+    if (s === e) {
+      let i = s;
+      while (i > 0 && /[A-Za-z]/.test(value[i - 1])) i--;
+      s = i;
+      e = start;
+    }
+    if (s === e) return null;
+    const seg = value.slice(s, e);
+    const conv = /[a-z]/.test(seg) ? seg.toUpperCase() : seg.toLowerCase();
+    if (conv === seg) return null;
+    return { next: value.slice(0, s) + conv + value.slice(e), caret: e };
+  });
+  useImperativeHandle(apiRef, () => ({ insert, backspace, toggleCase }));
   // ペンでタップした位置にカーソルを置く（Scribbleで書かずにカーソル指定）。指・マウスは従来どおり。
   const penCaret = (e: ReactPointerEvent<HTMLTextAreaElement>) => {
     if (e.pointerType !== "pen") return;
@@ -212,6 +229,7 @@ function ChartEditKeys({ handle, hasValue }: { handle: React.RefObject<PenHandle
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" style={chartNoScribble} {...press(() => handle.current?.insert(" "))} className={btn}>␣ スペース</button>
       <button type="button" style={chartNoScribble} {...press(() => handle.current?.insert("\n"))} className={btn}>↵ 改行</button>
+      <button type="button" style={chartNoScribble} {...press(() => handle.current?.toggleCase())} disabled={!hasValue} className={btn}>⇧ 大/小</button>
       <button type="button" style={chartNoScribble} {...press(() => handle.current?.backspace())} disabled={!hasValue} className={btn}>⌫ 1字消す</button>
     </div>
   );
