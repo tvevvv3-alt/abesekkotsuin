@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type TouchEvent as ReactTouchEvent } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { loadAllStaff } from "@/lib/data";
@@ -217,20 +217,17 @@ const PenTextarea = forwardRef<PenHandle, {
   );
 });
 
-// スペース／改行／1字消す ボタン。テキスト枠から離れた「保存の列」に置き、ペンの誤反応（点）を防ぐ。
-const chartNoScribble = { touchAction: "none" as const, WebkitUserSelect: "none" as const, userSelect: "none" as const, WebkitTouchCallout: "none" as const };
+// スペース／改行／大小／1字消す ボタン。テキスト枠から離れた「保存の列」に置く。
+// タップの取りこぼしを防ぐため通常の onClick で実行する（文字枠から離れているのでScribble誤反応の心配なし）。
+const chartNoScribble = { WebkitUserSelect: "none" as const, userSelect: "none" as const, WebkitTouchCallout: "none" as const };
 function ChartEditKeys({ handle, hasValue }: { handle: React.RefObject<PenHandle>; hasValue: boolean }) {
-  const press = (fn: () => void) => ({
-    onTouchStart: (e: ReactTouchEvent) => { e.preventDefault(); },
-    onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => { e.preventDefault(); e.stopPropagation(); fn(); },
-  });
-  const btn = "touch-none select-none rounded-md border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 active:bg-slate-100 disabled:opacity-40";
+  const btn = "select-none rounded-md border border-slate-300 px-3 py-2 text-xs font-bold text-slate-600 active:bg-slate-200 disabled:opacity-40";
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" style={chartNoScribble} {...press(() => handle.current?.insert(" "))} className={btn}>␣ スペース</button>
-      <button type="button" style={chartNoScribble} {...press(() => handle.current?.insert("\n"))} className={btn}>↵ 改行</button>
-      <button type="button" style={chartNoScribble} {...press(() => handle.current?.toggleCase())} disabled={!hasValue} className={btn}>⇧ 大/小</button>
-      <button type="button" style={chartNoScribble} {...press(() => handle.current?.backspace())} disabled={!hasValue} className={btn}>⌫ 1字消す</button>
+      <button type="button" style={chartNoScribble} onClick={() => handle.current?.insert(" ")} className={btn}>␣ スペース</button>
+      <button type="button" style={chartNoScribble} onClick={() => handle.current?.insert("\n")} className={btn}>↵ 改行</button>
+      <button type="button" style={chartNoScribble} onClick={() => handle.current?.toggleCase()} disabled={!hasValue} className={btn}>⇧ 大/小</button>
+      <button type="button" style={chartNoScribble} onClick={() => handle.current?.backspace()} disabled={!hasValue} className={btn}>⌫ 1字消す</button>
     </div>
   );
 }
