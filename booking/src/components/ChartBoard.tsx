@@ -876,6 +876,15 @@ export default function ChartBoard() {
       setMsg(error ? "保存に失敗しました" : "保存しました");
     }
   }
+  // 詳細ページを閉じる：内容があれば自動保存してから閉じる（人体図・手書きの消失を防ぐ）
+  async function closeVisit() {
+    const ov = openVisit;
+    setOpenVisit(null);
+    if (!ov || !selected) return;
+    const d = getEntry(ov.v.id);
+    const hasContent = !!((d.progress || "").trim() || (d.complaint || "").trim() || (d.findings || "").trim() || (d.note || "").trim() || d.body_marks?.length || d.memo_marks?.length);
+    if (hasContent) { try { await saveEntry(ov.v); } catch { /* noop */ } }
+  }
   // 経過記録（縦一覧）をまとめて保存：内容のある回だけ upsert
   async function saveAllEntries() {
     if (!selected) return;
@@ -1211,18 +1220,27 @@ export default function ChartBoard() {
         const d = getEntry(v.id);
         const title = i === 0 ? "初診（1回目）" : `${i + 1}回目`;
         return (
-          <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:p-6" onClick={() => setOpenVisit(null)}>
+          <div className="fixed inset-0 z-[80] flex items-start justify-center overflow-y-auto bg-black/40 p-3 sm:p-6" onClick={closeVisit}>
             <div className="w-full max-w-5xl rounded-2xl bg-white p-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 <span className="rounded-md bg-teal-50 px-2 py-0.5 text-sm font-bold text-teal-700">{title}</span>
                 <span className="text-sm font-bold text-slate-700">{selected?.name}</span>
                 <span className="text-xs text-slate-500">{v.date.replace(/-/g, "/")}（{WEEKDAY_LABELS[new Date(v.date + "T00:00:00").getDay()]}）{minToLabel(v.start_min)}</span>
                 {backSales && (
-                  <a href={backSales} className="ml-auto inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm active:bg-blue-700">
+                  <a href={backSales} onClick={async (e) => {
+                    e.preventDefault();
+                    const ov = openVisit;
+                    if (ov && selected) {
+                      const dd = getEntry(ov.v.id);
+                      const has = !!((dd.progress || "").trim() || (dd.complaint || "").trim() || (dd.findings || "").trim() || (dd.note || "").trim() || dd.body_marks?.length || dd.memo_marks?.length);
+                      if (has) { try { await saveEntry(ov.v); } catch { /* noop */ } }
+                    }
+                    window.location.href = backSales;
+                  }} className="ml-auto inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm active:bg-blue-700">
                     ← 個別売上に戻る
                   </a>
                 )}
-                <button onClick={() => setOpenVisit(null)} className={`${backSales ? "" : "ml-auto"} rounded px-2 text-lg text-slate-400 active:bg-slate-100`}>✕</button>
+                <button onClick={closeVisit} className={`${backSales ? "" : "ml-auto"} rounded px-2 text-lg text-slate-400 active:bg-slate-100`}>✕</button>
               </div>
               <div className="grid items-stretch gap-4 lg:grid-cols-2">
                 <div className="flex flex-col">
@@ -1240,7 +1258,7 @@ export default function ChartBoard() {
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
-                <button onClick={() => setOpenVisit(null)} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-600 active:bg-slate-100">閉じる</button>
+                <button onClick={closeVisit} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-600 active:bg-slate-100">閉じる</button>
                 <button onClick={() => saveEntry(v)} disabled={saving} className="rounded-lg bg-teal-600 px-6 py-2 text-sm font-bold text-white active:bg-teal-700 disabled:opacity-50">{saving ? "保存中…" : "保存"}</button>
               </div>
             </div>
