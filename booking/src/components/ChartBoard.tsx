@@ -9,7 +9,7 @@ import { ageAt } from "@/lib/pricing";
 import type { Staff } from "@/lib/types";
 import QuestionnaireForm from "@/components/QuestionnaireForm";
 import { DEFAULT_SECTIONS, parseSections, toIntakeLinked, type QSection, type QValue } from "@/lib/questionnaire";
-import { BodyMap, toStrokes, type MarkType, type Stroke } from "@/components/chart/marks";
+import { BodyMap, Pad, toStrokes, type MarkType, type Stroke } from "@/components/chart/marks";
 import { learnLexicon } from "@/lib/lexicon";
 
 const normName = (s: string | null | undefined) => (s || "").replace(/[\s　]/g, "").trim();
@@ -131,7 +131,7 @@ function safeParse(s: unknown): unknown { try { return typeof s === "string" ? J
 
 // ペン（手書き変換）向けのテキスト欄。スペース/改行/1字消す ボタンは
 // 誤タップ（ペンの点）防止のため、テキスト枠から離れた「保存の列」に ChartEditKeys で置く。
-type PenHandle = { insert: (s: string) => void; backspace: () => void };
+type PenHandle = { insert: (s: string) => void; backspace: () => void; insertSmart: (s: string) => void };
 
 const PenTextarea = forwardRef<PenHandle, {
   value: string;
@@ -173,7 +173,26 @@ const PenTextarea = forwardRef<PenHandle, {
     if (start > 0) return { next: value.slice(0, start - 1) + value.slice(start), caret: start - 1 };
     return null;
   });
-  useImperativeHandle(apiRef, () => ({ insert, backspace }));
+  // 手書きパッドの文字起こし結果を「今のカーソル位置」に挿入。未指定なら末尾へ（改行区切り）。
+  const insertSmart = (s: string) => {
+    const text = s.trim();
+    if (!text) return;
+    const el = ref.current;
+    let pos = caretRef.current;
+    if (pos == null && el && el.selectionStart != null && document.activeElement === el) pos = el.selectionStart;
+    if (pos == null) pos = value.length;
+    pos = Math.max(0, Math.min(pos, value.length));
+    const atEnd = pos >= value.length;
+    const ins = atEnd && value && !value.endsWith("\n") ? "\n" + text : text;
+    const next = value.slice(0, pos) + ins + value.slice(pos);
+    onChange(next);
+    const caret = pos + ins.length;
+    caretRef.current = caret;
+    if (el && document.activeElement === el) {
+      requestAnimationFrame(() => { const e2 = ref.current; if (e2 && document.activeElement === e2) { try { e2.setSelectionRange(caret, caret); } catch { /* noop */ } } });
+    }
+  };
+  useImperativeHandle(apiRef, () => ({ insert, backspace, insertSmart }));
   // ペンでタップした位置にカーソルを置く（Scribbleで書かずにカーソル指定）。指・マウスは従来どおり。
   const penCaret = (e: ReactPointerEvent<HTMLTextAreaElement>) => {
     if (e.pointerType !== "pen") return;
@@ -213,6 +232,35 @@ function ChartEditKeys({ handle, hasValue }: { handle: React.RefObject<PenHandle
       <button type="button" style={chartNoScribble} {...press(() => handle.current?.insert(" "))} className={btn}>␣ スペース</button>
       <button type="button" style={chartNoScribble} {...press(() => handle.current?.insert("\n"))} className={btn}>↵ 改行</button>
       <button type="button" style={chartNoScribble} {...press(() => handle.current?.backspace())} disabled={!hasValue} className={btn}>⌫ 1字消す</button>
+    </div>
+  );
+}
+
+// 手書きパッド（文字起こし）。カーソル位置に挿入＝「カーソルから書ける」。
+// iPad標準のScribbleはペンを置いた場所に書くため、カーソル位置に入れたいときはこのパッドを使う。
+function ChartPenPad({ handle }: { handle: React.RefObject<PenHandle> }) {
+  const [open, setOpen] = useState(false);
+  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const onTranscribed = (t: string) => { handle.current?.insertSmart(t); setStrokes([]); };
+  const press = (fn: () => void) => ({
+    onTouchStart: (e: ReactTouchEvent) => { e.preventDefault(); },
+    onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => { e.preventDefault(); e.stopPropagation(); fn(); },
+  });
+  return (
+    <div className="mt-2">
+      <button type="button" style={chartNoScribble} {...press(() => setOpen((o) => !o))}
+        className={`touch-none select-none rounded-md px-3 py-1.5 text-xs font-bold ${open ? "bg-teal-600 text-white" : "border border-teal-300 text-teal-700"}`}>
+        {open ? "✍️ 手書きを閉じる" : "✍️ 手書きで入力（カーソル位置へ）"}
+      </button>
+      {open && (
+        <div className="mt-2 rounded-lg border border-slate-200 p-2">
+          <Pad strokes={strokes} onChange={setStrokes} penType="treat" penColor="#0f172a" aspect="3 / 1" onTranscribed={onTranscribed} />
+          <div className="mt-1 flex items-center justify-between">
+            <p className="text-[11px] text-slate-400">文字欄で入れたい位置をタップ→ここに手書き。止めると自動変換し、<b>カーソル位置に挿入</b>します。</p>
+            <button type="button" style={chartNoScribble} {...press(() => setStrokes([]))} disabled={!strokes.length} className="touch-none select-none rounded-md border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 active:bg-slate-100 disabled:opacity-40">消す</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -931,6 +979,7 @@ export default function ChartBoard() {
                       <PenTextarea ref={intakeMemoRef} value={intakeMemo} onChange={setIntakeMemo}
                         placeholder="施術内容・申し送りなど"
                         className="min-h-[320px] w-full flex-1 resize-y rounded-md border border-slate-200 px-2 py-1 text-sm focus:border-teal-500 focus:outline-none" />
+                      <ChartPenPad handle={intakeMemoRef} />
                     </div>
                   </div>
 
@@ -1055,6 +1104,7 @@ export default function ChartBoard() {
                     <PenTextarea ref={progressRef} value={d.progress} onChange={(val) => updateEntry(v.id, { progress: val })}
                       placeholder="症状に対してのアプローチを横に。例）出力四肢低い→脊柱通電"
                       className="min-h-[320px] w-full flex-1 resize-y rounded-md border border-slate-200 px-2 py-1 text-sm focus:border-teal-500 focus:outline-none" />
+                    <ChartPenPad handle={progressRef} />
                   </div>
                 </div>
               </div>
