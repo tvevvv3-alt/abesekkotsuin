@@ -699,15 +699,24 @@ export default function ChartBoard() {
     // 入力した語を辞書に記憶（次回以降の手書き読み取りの候補にする）
     learnLexicon([d.complaint, d.findings, d.progress, d.treatment, d.note].filter(Boolean).join(" "));
     const full = { ...base, body_marks: d.body_marks ?? [], memo_marks: d.memo_marks ?? [] };
+    let marksSaved = true;
     let { error } = await supabase.from("chart_entries").upsert(full, { onConflict: "appointment_id" });
     if (error) {
       // memo_marks 未マイグレーションなら body_marks だけで再試行、さらに失敗なら最小列で
       const mid = { ...base, body_marks: d.body_marks ?? [] };
       ({ error } = await supabase.from("chart_entries").upsert(mid, { onConflict: "appointment_id" }));
-      if (error) ({ error } = await supabase.from("chart_entries").upsert(base, { onConflict: "appointment_id" }));
+      if (error) {
+        marksSaved = false; // body_marks 列が無い＝人体図は保存できていない
+        ({ error } = await supabase.from("chart_entries").upsert(base, { onConflict: "appointment_id" }));
+      }
     }
     setSaving(false);
-    setMsg(error ? "保存に失敗しました" : "保存しました");
+    // 人体図に描き込みがあるのに列が無くて保存できなかった場合は、はっきり知らせる（黙って成功にしない）
+    if (!error && !marksSaved && (d.body_marks?.length || d.memo_marks?.length)) {
+      setMsg("保存しました（※人体図はDBに列追加が必要です）");
+    } else {
+      setMsg(error ? "保存に失敗しました" : "保存しました");
+    }
   }
   // 経過記録（縦一覧）をまとめて保存：内容のある回だけ upsert
   async function saveAllEntries() {
