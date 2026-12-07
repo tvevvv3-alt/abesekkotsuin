@@ -1156,7 +1156,9 @@ export default function ChartBoard() {
               <div className="grid items-stretch gap-4 lg:grid-cols-2">
                 <div className="flex flex-col">
                   <div className="flex flex-1 flex-col rounded-xl border p-3">
-                    <div className="mb-2 text-sm font-bold text-slate-600">人体図（痛み・損傷部位）</div>
+                    <div className="mb-2 text-sm font-bold text-slate-600">人体図（痛み・損傷部位）
+                      <span className="ml-1 text-xs font-bold text-teal-600">（保存済み {d.body_marks?.length ?? 0} 点）</span>
+                    </div>
                     <BodyMap value={d.body_marks} onChange={(bm) => updateEntry(v.id, { body_marks: bm })} />
                   </div>
                 </div>
