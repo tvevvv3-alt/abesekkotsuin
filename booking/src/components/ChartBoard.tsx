@@ -798,6 +798,64 @@ export default function ChartBoard() {
     setMsg(error ? "初診時ページの保存に失敗しました（patient_intake の作成が必要です）" : "初診時ページを保存しました");
   }
 
+  // 経過記録（詳細）を静かに自動保存：人体図・手書き・テキストが消えないように
+  async function quietSaveEntry(v: ApptRow) {
+    if (!selected) return;
+    const d = getEntry(v.id);
+    const base = {
+      appointment_id: v.id, patient_id: selected.patient_id, staff_id: v.staff_id, date: v.date,
+      complaint: (d.complaint || "").trim() || null, findings: (d.findings || "").trim() || null,
+      progress: (d.progress || "").trim() || null, treatment: (d.treatment || "").trim() || null,
+      note: (d.note || "").trim() || null, updated_at: new Date().toISOString(),
+    };
+    const full = { ...base, body_marks: d.body_marks ?? [], memo_marks: d.memo_marks ?? [] };
+    let { error } = await supabase.from("chart_entries").upsert(full, { onConflict: "appointment_id" });
+    if (error) {
+      const mid = { ...base, body_marks: d.body_marks ?? [] };
+      ({ error } = await supabase.from("chart_entries").upsert(mid, { onConflict: "appointment_id" }));
+      if (error) await supabase.from("chart_entries").upsert(base, { onConflict: "appointment_id" });
+    }
+  }
+  // 初診時ページを静かに自動保存
+  async function quietSaveIntake() {
+    if (!selected?.patient_id) return;
+    const linked = toIntakeLinked(intake.questionnaire, qSections);
+    const row = {
+      patient_id: selected.patient_id,
+      sport: linked.sport || null, weekly_freq: linked.weekly_freq || null, symptom_area: linked.symptom_area || null,
+      onset: linked.onset || null, history: linked.history || null,
+      body_marks: intake.body_marks, memo_marks: intake.memo_marks, joint_details: intake.joint_details,
+      questionnaire: intake.questionnaire, updated_at: new Date().toISOString(),
+    };
+    let { error } = await supabase.from("patient_intake").upsert(row, { onConflict: "patient_id" });
+    if (error) {
+      const { questionnaire: _q, memo_marks: _m, ...b } = row; void _q; void _m;
+      await supabase.from("patient_intake").upsert(b, { onConflict: "patient_id" });
+    }
+  }
+
+  // 詳細ページを開いている間、変更の約1秒後に静かに自動保存（人体図の消失防止）
+  useEffect(() => {
+    if (!openVisit || !selected) return;
+    const v = openVisit.v;
+    const d = chartMap[v.id];
+    if (!d) return;
+    const has = !!((d.progress || "").trim() || (d.complaint || "").trim() || (d.findings || "").trim() || (d.note || "").trim() || d.body_marks?.length || d.memo_marks?.length);
+    if (!has) return;
+    const t = setTimeout(() => { void quietSaveEntry(v); }, 1000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chartMap, openVisit, selected]);
+  // 初診時タブで人体図・問診を変更したら、約1.2秒後に静かに自動保存
+  useEffect(() => {
+    if (tab !== "hatsushin" || !selected?.patient_id) return;
+    const has = !!(intake.body_marks?.length || intake.memo_marks?.length || Object.keys(intake.questionnaire || {}).length || intake.sport || intake.symptom_area);
+    if (!has) return;
+    const t = setTimeout(() => { void quietSaveIntake(); }, 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intake, tab, selected]);
+
   // 関節詳細の1ビューを更新
   function setJointView(joint: string, view: JointView, strokes: Stroke[]) {
     setIntake((it) => {
