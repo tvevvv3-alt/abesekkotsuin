@@ -9,7 +9,7 @@ import { ageAt } from "@/lib/pricing";
 import type { Staff } from "@/lib/types";
 import QuestionnaireForm from "@/components/QuestionnaireForm";
 import { DEFAULT_SECTIONS, parseSections, toIntakeLinked, type QSection, type QValue } from "@/lib/questionnaire";
-import { BodyMap, Pad, toStrokes, type MarkType, type Stroke } from "@/components/chart/marks";
+import { BodyMap, toStrokes, type MarkType, type Stroke } from "@/components/chart/marks";
 import { learnLexicon } from "@/lib/lexicon";
 
 const normName = (s: string | null | undefined) => (s || "").replace(/[\s　]/g, "").trim();
@@ -243,154 +243,6 @@ function ChartEditKeys({ handle, hasValue }: { handle: React.RefObject<PenHandle
   );
 }
 
-// 症状・アプローチ：上下2分割エディタ。
-//  上＝テキスト箱（タップでカーソル指定。キーボードは基本出さず、⌨️で必要時のみ）。
-//  下＝手書きフリースペース（ペンで書く→止めると自動変換し、上のカーソル位置に挿入）。
-function SymptomPad({ value, onChange, placeholder }: {
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-}) {
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const caretRef = useRef<number | null>(null);
-  const [kb, setKb] = useState(false); // キーボードを出すか（既定は出さない＝手書き中心）
-  const [strokes, setStrokes] = useState<Stroke[]>([]);
-
-  // 開いたらカーソルを点灯（末尾）。キーボードは出さない（inputMode=none）。
-  useEffect(() => {
-    const t = setTimeout(() => {
-      const el = ref.current;
-      if (!el) return;
-      try { el.focus(); const end = el.value.length; el.setSelectionRange(end, end); caretRef.current = end; } catch { /* noop */ }
-    }, 120);
-    return () => clearTimeout(t);
-  }, []);
-
-  const trackCaret = () => { const el = ref.current; if (el && el.selectionStart != null) caretRef.current = el.selectionStart; };
-  const refocus = (pos: number) => requestAnimationFrame(() => { const el = ref.current; if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch { /* noop */ } } });
-
-  const curPos = () => {
-    const el = ref.current;
-    if (el && document.activeElement === el && el.selectionStart != null) return el.selectionStart;
-    return caretRef.current ?? value.length;
-  };
-  const insert = (s: string) => {
-    const pos = Math.max(0, Math.min(curPos(), value.length));
-    const next = value.slice(0, pos) + s + value.slice(pos);
-    onChange(next);
-    const caret = pos + s.length;
-    caretRef.current = caret;
-    refocus(caret);
-  };
-  const backspace = () => {
-    const el = ref.current;
-    const focused = el && document.activeElement === el;
-    let s: number, e: number;
-    if (focused && el!.selectionStart != null && el!.selectionStart !== el!.selectionEnd) { s = el!.selectionStart; e = el!.selectionEnd; }
-    else { const p = Math.max(0, Math.min(curPos(), value.length)); s = p; e = p; }
-    let caret = s;
-    let next: string;
-    if (s !== e) { next = value.slice(0, s) + value.slice(e); caret = s; }
-    else if (s > 0) { next = value.slice(0, s - 1) + value.slice(s); caret = s - 1; }
-    else return;
-    onChange(next);
-    caretRef.current = caret;
-    refocus(caret);
-  };
-  const toggleCase = () => {
-    const el = ref.current;
-    const focused = el && document.activeElement === el;
-    let s: number, e: number;
-    if (focused && el!.selectionStart != null && el!.selectionStart !== el!.selectionEnd) { s = el!.selectionStart; e = el!.selectionEnd; }
-    else { let p = Math.max(0, Math.min(curPos(), value.length)); let i = p; while (i > 0 && /[A-Za-z]/.test(value[i - 1])) i--; s = i; e = p; }
-    if (s === e) return;
-    const seg = value.slice(s, e);
-    const conv = /[a-z]/.test(seg) ? seg.toUpperCase() : seg.toLowerCase();
-    if (conv === seg) return;
-    onChange(value.slice(0, s) + conv + value.slice(e));
-    caretRef.current = e;
-    refocus(e);
-  };
-  // 手書き→変換結果をカーソル位置へ挿入
-  const onTranscribed = (t: string) => {
-    const text = t.trim();
-    if (!text) { setStrokes([]); return; }
-    const pos = Math.max(0, Math.min(curPos(), value.length));
-    const next = value.slice(0, pos) + text + value.slice(pos);
-    onChange(next);
-    const caret = pos + text.length;
-    caretRef.current = caret;
-    setStrokes([]);
-    refocus(caret);
-  };
-  // ペンでタップした位置にカーソルを置く（上の箱では書かずにカーソル指定）
-  const penCaret = (e: ReactPointerEvent<HTMLTextAreaElement>) => {
-    if (e.pointerType !== "pen") return;
-    e.preventDefault();
-    const el = ref.current;
-    if (!el) return;
-    el.focus();
-    const d = document as Document & {
-      caretPositionFromPoint?: (x: number, y: number) => { offset: number } | null;
-      caretRangeFromPoint?: (x: number, y: number) => Range | null;
-    };
-    let pos: number | null = null;
-    try {
-      if (typeof d.caretPositionFromPoint === "function") { const cp = d.caretPositionFromPoint(e.clientX, e.clientY); if (cp) pos = cp.offset; }
-      else if (typeof d.caretRangeFromPoint === "function") { const r = d.caretRangeFromPoint(e.clientX, e.clientY); if (r) pos = r.startOffset; }
-    } catch { /* noop */ }
-    if (pos == null) pos = value.length;
-    caretRef.current = pos;
-    try { el.setSelectionRange(pos, pos); } catch { /* noop */ }
-  };
-  const toggleKb = () => {
-    setKb((prev) => {
-      const next = !prev;
-      requestAnimationFrame(() => { const el = ref.current; if (!el) return; if (next) el.focus(); else el.blur(); });
-      return next;
-    });
-  };
-  const btn = "select-none rounded-md border border-slate-300 px-3 py-2 text-xs font-bold text-slate-600 active:bg-slate-200 disabled:opacity-40";
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {/* 上：テキスト箱（タップでカーソル。キーボードは基本出さない） */}
-      <textarea
-        ref={ref}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onPointerDown={penCaret}
-        onSelect={trackCaret}
-        onKeyUp={trackCaret}
-        onClick={trackCaret}
-        onFocus={keepInView}
-        inputMode={kb ? "text" : "none"}
-        placeholder={placeholder}
-        autoCorrect="off"
-        autoComplete="off"
-        spellCheck={false}
-        className="h-32 w-full resize-y rounded-md border border-slate-200 px-2 py-1 text-sm focus:border-teal-500 focus:outline-none"
-      />
-      {/* 編集ボタン */}
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <button type="button" style={chartNoScribble} onClick={() => insert(" ")} className={btn}>␣ スペース</button>
-        <button type="button" style={chartNoScribble} onClick={() => insert("\n")} className={btn}>↵ 改行</button>
-        <button type="button" style={chartNoScribble} onClick={toggleCase} disabled={!value.length} className={btn}>⇧ 大/小</button>
-        <button type="button" style={chartNoScribble} onClick={backspace} disabled={!value.length} className={btn}>⌫ 1字消す</button>
-        <button type="button" style={chartNoScribble} onClick={toggleKb}
-          className={`select-none rounded-md px-3 py-2 text-xs font-bold ${kb ? "bg-slate-700 text-white" : "border border-slate-300 text-slate-600 active:bg-slate-200"}`}>⌨️ キーボード</button>
-      </div>
-      {/* 下：手書きフリースペース（ペンで書く→カーソル位置へ挿入） */}
-      <div className="mt-2 text-[11px] font-bold text-teal-600">✍️ ここに手書き（止めると上のカーソル位置へ入ります）</div>
-      <div className="mt-1 rounded-lg border border-slate-200 p-2">
-        <Pad strokes={strokes} onChange={setStrokes} penType="treat" penColor="#0f172a" aspect="2 / 1" onTranscribed={onTranscribed} />
-        <div className="mt-1 flex justify-end">
-          <button type="button" style={chartNoScribble} onClick={() => setStrokes([])} disabled={!strokes.length} className={btn}>消す</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function ChartBoard() {
   const supabase = useMemo(() => createClient(), []);
   const today = toDateStr(new Date());
@@ -435,6 +287,7 @@ export default function ChartBoard() {
   const intakeMemo = typeof intake.questionnaire["__memo"] === "string" ? (intake.questionnaire["__memo"] as string) : "";
   const setIntakeMemo = (t: string) => setIntake((it) => ({ ...it, questionnaire: { ...it.questionnaire, __memo: t } }));
   const intakeMemoRef = useRef<PenHandle>(null);
+  const progressRef = useRef<PenHandle>(null);
   const [qSections, setQSections] = useState<QSection[]>(DEFAULT_SECTIONS);
   const [selJoint, setSelJoint] = useState<string | null>(null);
   const [jointPen, setJointPen] = useState<MarkType>("pain");
@@ -1252,12 +1105,14 @@ export default function ChartBoard() {
                 <div className="flex flex-col">
                   <div className="flex flex-1 flex-col rounded-xl border p-3">
                     <div className="mb-1 text-[11px] font-bold text-teal-600">📊 症状・アプローチ</div>
-                    <SymptomPad value={d.progress} onChange={(val) => updateEntry(v.id, { progress: val })}
-                      placeholder="症状に対してのアプローチを横に。例）出力四肢低い→脊柱通電" />
+                    <PenTextarea ref={progressRef} value={d.progress} onChange={(val) => updateEntry(v.id, { progress: val })} autoFocusOpen
+                      placeholder="症状に対してのアプローチを横に。例）出力四肢低い→脊柱通電"
+                      className="min-h-[360px] w-full flex-1 resize-y rounded-md border border-slate-200 px-2 py-1 text-sm focus:border-teal-500 focus:outline-none" />
                   </div>
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+                <ChartEditKeys handle={progressRef} hasValue={!!(d.progress && d.progress.length)} />
                 <button onClick={closeVisit} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-600 active:bg-slate-100">閉じる</button>
                 <button onClick={() => saveEntry(v)} disabled={saving} className="rounded-lg bg-teal-600 px-6 py-2 text-sm font-bold text-white active:bg-teal-700 disabled:opacity-50">{saving ? "保存中…" : "保存"}</button>
               </div>
