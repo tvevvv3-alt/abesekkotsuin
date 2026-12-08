@@ -335,7 +335,8 @@ export async function resolveLineUserId(
 }
 
 // 初診 or 前回来院から一定日数あいた予約なら、問診票リンクを自動送信する。
-// 親子・兄弟は患者(patient_id/氏名)ごとに判定するので、本人の来院状況だけで判断される。
+// 同一アカウント(同じ電話番号)の兄弟姉妹は患者IDを共有するため、前回来院は
+// 「本人＝氏名が一致する来院」だけで判定する（別の兄弟の来院に引っ張られない）。
 export async function maybeAutoSendQuestionnaire(
   admin: SupabaseClient,
   appt: {
@@ -383,9 +384,13 @@ export async function maybeAutoSendQuestionnaire(
   if (!lineId) return { sent: false, reason: "noline" };
 
   // 前回来院（この予約より前・キャンセル除く）を探す。
-  // 電話予約などで電話番号が一致せず患者レコードが分かれても拾えるよう、
-  // patient_id だけでなく「氏名」でも照合する（＝名前が一致すれば初診扱いにしない）。
+  // ★同一アカウント(同じ電話番号)で予約した兄弟姉妹は患者IDを共有するため、
+  //   patient_id だけで探すと「別の兄弟の来院」を本人の前回来院と誤認してしまう。
+  //   そこで「本人＝氏名が一致する来院」だけを前回来院として扱う。
+  //   - patient_id がある場合：同じ患者ID かつ 同じ氏名（＝同一アカウント内の本人）
+  //   - さらに氏名一致（患者レコードが分かれていても本人を拾う。別名の兄弟は拾わない）
   const priors: string[] = [];
+  const name = (appt.patient_name || "").trim();
   const base = () =>
     admin
       .from("appointments")
@@ -394,13 +399,13 @@ export async function maybeAutoSendQuestionnaire(
       .lt("date", appt.date)
       .order("date", { ascending: false })
       .limit(1);
-  if (appt.patient_id) {
-    const { data } = await base().eq("patient_id", appt.patient_id);
+  if (appt.patient_id && name) {
+    const { data } = await base().eq("patient_id", appt.patient_id).eq("patient_name", name);
     const d = (data as { date: string }[] | null)?.[0]?.date;
     if (d) priors.push(d);
   }
-  if ((appt.patient_name || "").trim()) {
-    const { data } = await base().eq("patient_name", appt.patient_name);
+  if (name) {
+    const { data } = await base().eq("patient_name", name);
     const d = (data as { date: string }[] | null)?.[0]?.date;
     if (d) priors.push(d);
   }
