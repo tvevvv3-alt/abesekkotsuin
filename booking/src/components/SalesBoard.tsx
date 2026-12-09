@@ -945,12 +945,33 @@ export default function SalesBoard() {
       } else {
         rows = (full.data as Record<string, unknown>[] | null) ?? [];
       }
+      // 体幹教室のカルテ（class_notes）も「記入済み」として扱う。
+      let classRows: Record<string, unknown>[] | null = null;
+      {
+        const cfull = await supabase
+          .from("class_notes")
+          .select("appointment_id, note, body_marks, memo_marks")
+          .in("appointment_id", ids);
+        if (cfull.error) {
+          const cbase = await supabase
+            .from("class_notes")
+            .select("appointment_id, note")
+            .in("appointment_id", ids);
+          classRows = (cbase.data as Record<string, unknown>[] | null) ?? [];
+        } else {
+          classRows = (cfull.data as Record<string, unknown>[] | null) ?? [];
+        }
+      }
       if (!alive) return;
       const hasMarks = (v: unknown) => Array.isArray(v) ? v.length > 0 : (typeof v === "string" && v.trim() !== "" && v.trim() !== "[]");
       const done = new Set<string>();
       rows.forEach((r) => {
         const texts = [r.complaint, r.findings, r.progress, r.treatment, r.note].some((t) => (typeof t === "string" && t.trim()));
         if (texts || hasMarks(r.body_marks)) done.add(r.appointment_id as string);
+      });
+      (classRows ?? []).forEach((r) => {
+        const text = typeof r.note === "string" && r.note.trim();
+        if (text || hasMarks(r.body_marks) || hasMarks(r.memo_marks)) done.add(r.appointment_id as string);
       });
       setChartDoneIds(done);
     })();
