@@ -178,6 +178,17 @@ export default function WeekCalendar({
         !acceptsDate(win, dateStr) ||
         (isToday && !sameDayOk);
 
+      // 時間外の固定枠が休診にかかっているか（院全体 or 当該担当者）。
+      // 休診の終了時刻ちょうどに始まる枠（例：〜21:30の休診→21:30枠）も塞ぐため、
+      // 開始時刻を「終了時刻を含めて」判定する（end_min >= t）。終日(start_min=null)も休診。
+      const ahBlockers = dayClosures.filter(
+        (c) => c.service_id === null && (c.staff_id === null || c.staff_id === staffId)
+      );
+      const ahClosedAt = (t: number) =>
+        ahBlockers.some(
+          (c) => c.start_min === null || ((c.start_min as number) <= t && (c.end_min ?? 0) >= t)
+        );
+
       // 時間外予約：順次解放。最も早い「予約可能な枠」だけ◯、あとは✕。
       // 休診枠は checkAvailability が不可を返すので✕のまま（＝スキップして次が開く）。
       let activeAh: number | null = null;
@@ -196,6 +207,7 @@ export default function WeekCalendar({
         };
         for (const t of rows) {
           if (isToday && t <= nowMin) continue;
+          if (ahClosedAt(t)) continue; // 休診の枠は飛ばす（終了時刻ちょうどの枠も含む）
           if (checkAvailability(serviceSteps, staffId, t, ahCtx, undefined, true).ok) {
             activeAh = t;
             break;
@@ -276,6 +288,8 @@ export default function WeekCalendar({
         // 時間外は順次解放：activeAh（最も早い予約可能枠）だけ◯。
         // 予約が入っている枠だけ✕、順次解放前・休診などは ・（off）にする。
         if (afterHours) {
+          // 休診にかかる枠は予約不可（終了時刻ちょうどに始まる枠も含めて締める）
+          if (!openingOnly && ahClosedAt(t)) return { kind: "off" };
           // 川西院：解放枠(openings)がある日・時間だけ予約可。基本は休診(・)。
           if (openingOnly) {
             const dur = serviceSteps.reduce((sum, s) => sum + s.duration_min, 0);
