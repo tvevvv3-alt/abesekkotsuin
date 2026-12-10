@@ -865,11 +865,19 @@ export default function SalesBoard() {
     },
     [sales]
   );
-  // 担当ごとの自費（保険外）月計
+  // 担当ごとの自費（保険外）月計。
+  // 日計表の保険外3列(ho3)と同じ除外条件に揃える：物販(=保険外4)・はぐれ売上・
+  // キャンセル済みは含めない（＝内訳の合計が列合計と一致する）。
   const spByStaff = useCallback(
     (staffId: string | null) =>
-      sales.reduce((sum, s) => (s.staff_id === staffId ? sum + s.selfpay : sum), 0),
-    [sales]
+      sales.reduce(
+        (sum, s) =>
+          s.staff_id === staffId && !s.retail && !isOrphanDup(s) && !isCancelledSale(s)
+            ? sum + s.selfpay
+            : sum,
+        0
+      ),
+    [sales, isOrphanDup, isCancelledSale]
   );
 
   const yen = (n: number) => "¥" + n.toLocaleString();
