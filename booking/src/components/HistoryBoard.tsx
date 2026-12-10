@@ -20,7 +20,7 @@ const META: Record<string, { label: string; cls: string }> = {
 };
 
 // LINE公式アカウントのトーク画面(chat.line.biz)のID。設定すると名前からトークへ飛べる。
-const LINE_OA_CHAT_ID = (process.env.NEXT_PUBLIC_LINE_OA_CHAT_ID || "").trim();
+const LINE_OA_CHAT_ID = (process.env.NEXT_PUBLIC_LINE_OA_CHAT_ID || "Uaa23496319b607d0f62bbccac5627c81").trim();
 const lineChatUrl = (uid: string | null | undefined) =>
   LINE_OA_CHAT_ID && uid ? `https://chat.line.biz/${LINE_OA_CHAT_ID}/chat/${uid}` : null;
 
