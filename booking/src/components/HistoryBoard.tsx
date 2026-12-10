@@ -19,10 +19,15 @@ const META: Record<string, { label: string; cls: string }> = {
   cancelled: { label: "キャンセル", cls: "bg-red-100 text-red-600" },
 };
 
+// LINE公式アカウントのトーク画面(chat.line.biz)のID。設定すると名前からトークへ飛べる。
+const LINE_OA_CHAT_ID = (process.env.NEXT_PUBLIC_LINE_OA_CHAT_ID || "").trim();
+const lineChatUrl = (uid: string | null | undefined) =>
+  LINE_OA_CHAT_ID && uid ? `https://chat.line.biz/${LINE_OA_CHAT_ID}/chat/${uid}` : null;
+
 export default function HistoryBoard() {
   const supabase = useMemo(() => createClient(), []);
   const [logs, setLogs] = useState<Log[]>([]);
-  const [appts, setAppts] = useState<Map<string, { service_name: string | null; staff_id: string | null; note: string | null }>>(new Map());
+  const [appts, setAppts] = useState<Map<string, { service_name: string | null; staff_id: string | null; note: string | null; line_user_id: string | null }>>(new Map());
   const [staff, setStaff] = useState<Map<string, { name: string; color: string | null }>>(new Map());
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | "moved" | "cancelled">("all");
@@ -43,8 +48,8 @@ export default function HistoryBoard() {
     // メニュー名・担当色を出すため、対象予約をまとめて取得
     const ids = Array.from(new Set(ls.map((l) => l.appointment_id).filter((x): x is string => !!x)));
     if (ids.length) {
-      const { data: apRows } = await supabase.from("appointments").select("id, service_name, staff_id, note").in("id", ids);
-      setAppts(new Map((apRows ?? []).map((a) => [a.id as string, { service_name: (a.service_name as string) ?? null, staff_id: (a.staff_id as string) ?? null, note: (a.note as string) ?? null }])));
+      const { data: apRows } = await supabase.from("appointments").select("id, service_name, staff_id, note, line_user_id").in("id", ids);
+      setAppts(new Map((apRows ?? []).map((a) => [a.id as string, { service_name: (a.service_name as string) ?? null, staff_id: (a.staff_id as string) ?? null, note: (a.note as string) ?? null, line_user_id: (a.line_user_id as string) ?? null }])));
     } else {
       setAppts(new Map());
     }
@@ -107,7 +112,17 @@ export default function HistoryBoard() {
               return (
                 <li key={l.id} className="flex items-center gap-2 px-3 py-2">
                   <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold ${m.cls}`}>{m.label}</span>
-                  <span className="shrink-0 text-sm font-bold text-slate-800">{l.patient_name || "（未登録）"}</span>
+                  {(() => {
+                    const chatUrl = lineChatUrl(ap?.line_user_id);
+                    return chatUrl ? (
+                      <a href={chatUrl} target="_blank" rel="noreferrer" title="LINEのトークを開く"
+                        className="shrink-0 text-sm font-bold text-slate-800 underline decoration-green-400 underline-offset-2 active:text-green-600">
+                        {l.patient_name || "（未登録）"}<span className="ml-0.5 text-[11px] text-green-600">💬</span>
+                      </a>
+                    ) : (
+                      <span className="shrink-0 text-sm font-bold text-slate-800">{l.patient_name || "（未登録）"}</span>
+                    );
+                  })()}
                   {parentTsuden && (
                     <span title="保護者・全身通電オプション" className="shrink-0 rounded bg-slate-100 px-0.5 text-[11px] leading-none">⚡️</span>
                   )}
