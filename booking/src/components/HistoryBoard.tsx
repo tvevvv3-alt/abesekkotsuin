@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import SendMessageModal from "@/components/SendMessageModal";
 
 interface Log {
   id: string;
@@ -26,6 +27,7 @@ export default function HistoryBoard() {
   const [staff, setStaff] = useState<Map<string, { name: string; color: string | null }>>(new Map());
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | "moved" | "cancelled">("all");
+  const [msgTarget, setMsgTarget] = useState<{ appointmentId: string; name: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -108,6 +110,16 @@ export default function HistoryBoard() {
                 <li key={l.id} className="flex items-center gap-2 px-3 py-2">
                   <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold ${m.cls}`}>{m.label}</span>
                   <span className="shrink-0 text-sm font-bold text-slate-800">{l.patient_name || "（未登録）"}</span>
+                  {l.appointment_id && ap?.line_user_id && (
+                    <button
+                      type="button"
+                      onClick={() => setMsgTarget({ appointmentId: l.appointment_id as string, name: l.patient_name || "" })}
+                      title="LINEメッセージを送る"
+                      className="shrink-0 rounded-md border border-green-300 px-1.5 py-0.5 text-[11px] font-bold text-green-700 active:bg-green-50"
+                    >
+                      ✉️ LINE
+                    </button>
+                  )}
                   {parentTsuden && (
                     <span title="保護者・全身通電オプション" className="shrink-0 rounded bg-slate-100 px-0.5 text-[11px] leading-none">⚡️</span>
                   )}
@@ -130,6 +142,17 @@ export default function HistoryBoard() {
       <p className="mt-3 text-xs text-slate-400">
         予約の作成・日時／担当の変更・キャンセルを自動記録します（新しい順・最大300件）。ドラッグで誤って動かした場合もここで確認できます。
       </p>
+
+      {msgTarget && (
+        <SendMessageModal
+          title={`${msgTarget.name || "この方"} さんへLINE送信`}
+          endpoint="/api/admin/send-message"
+          payload={{ appointmentId: msgTarget.appointmentId }}
+          note="この予約者のLINEへ直接送ります（トーク一覧に出ない方にも届きます）。"
+          sendLabel="LINEで送信"
+          onClose={() => setMsgTarget(null)}
+        />
+      )}
     </div>
   );
 }
