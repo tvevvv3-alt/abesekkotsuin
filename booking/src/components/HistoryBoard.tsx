@@ -120,13 +120,18 @@ export default function HistoryBoard() {
               // detail に担当が含まれていなくても（キャンセル等）、予約の担当を表示
               if (!staffName && st) staffName = st.name;
               const canLine = !!(l.appointment_id && ap?.line_user_id);
+              const isTaikan = /体幹/.test(ap?.service_name || "") || /体幹/.test(l.detail || "");
               const stColor = staffColor(staffName) || st?.color || "#334155";
-              // 左の○: キャンセルは赤、それ以外は担当の色
-              const dotColor = l.action === "cancelled" ? "#ef4444" : (staffColor(staffName) || st?.color || "#94a3b8");
+              // 左の印: キャンセル=赤○ / 変更=グレー□ / それ以外は担当の色○（体幹教室=オレンジ）
+              const isMoved = l.action === "moved";
+              const dotColor = l.action === "cancelled" ? "#ef4444"
+                : isMoved ? "#94a3b8"
+                : isTaikan ? "#f97316"
+                : (staffColor(staffName) || st?.color || "#94a3b8");
               return (
                 <li key={l.id} className="flex items-center gap-1.5 px-2.5 py-2">
-                  {/* 状態: キャンセル=赤 / それ以外は担当の色（阿部青・澁谷緑・萩原紫・林黄 …） */}
-                  <span className="shrink-0 inline-block h-3 w-3 rounded-full" style={{ backgroundColor: dotColor }} title={`${m.label}${staffName ? " / " + staffName : ""}`} aria-label={`${m.label}${staffName ? " / " + staffName : ""}`} />
+                  {/* 状態: キャンセル=赤○ / 変更=グレー□ / 予約=担当の色○（阿部青・澁谷緑・萩原紫・林黄・体幹教室橙 …） */}
+                  <span className={`shrink-0 inline-block h-3 w-3 ${isMoved ? "rounded-[3px]" : "rounded-full"}`} style={{ backgroundColor: dotColor }} title={`${m.label}${staffName ? " / " + staffName : ""}`} aria-label={`${m.label}${staffName ? " / " + staffName : ""}`} />
                   {/* 名前（LINE友だちは押すとLINE送信） */}
                   {canLine ? (
                     <button
