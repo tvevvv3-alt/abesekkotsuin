@@ -138,7 +138,7 @@ export default function HistoryBoard() {
                       type="button"
                       onClick={() => setMsgTarget({ appointmentId: l.appointment_id as string, name: l.patient_name || "" })}
                       title="押すとLINEメッセージを送れます"
-                      className="shrink-0 text-sm font-bold text-slate-800 underline decoration-[#06C755] decoration-2 underline-offset-2 active:opacity-50"
+                      className="shrink-0 text-sm font-bold text-slate-800 underline decoration-[#06C755]/70 decoration-[1px] underline-offset-2 active:opacity-50"
                     >
                       {l.patient_name || "（未登録）"}
                     </button>
