@@ -237,6 +237,7 @@ function ChartEditKeys({ handle, hasValue }: { handle: React.RefObject<PenHandle
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" style={chartNoScribble} onClick={() => handle.current?.insert(" ")} className={btn}>␣ スペース</button>
       <button type="button" style={chartNoScribble} onClick={() => handle.current?.insert("\n")} className={btn}>↵ 改行</button>
+      <button type="button" style={chartNoScribble} onClick={() => handle.current?.insert("μA")} className={btn}>μA</button>
       <button type="button" style={chartNoScribble} onClick={() => handle.current?.toggleCase()} disabled={!hasValue} className={btn}>⇧ 大/小</button>
       <button type="button" style={chartNoScribble} onClick={() => handle.current?.backspace()} disabled={!hasValue} className={btn}>⌫ 1字消す</button>
     </div>
