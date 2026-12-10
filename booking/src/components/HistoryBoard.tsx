@@ -14,10 +14,23 @@ interface Log {
   created_at: string;
 }
 
-const META: Record<string, { label: string; cls: string }> = {
-  created: { label: "予約", cls: "bg-blue-100 text-blue-700" },
-  moved: { label: "変更", cls: "bg-amber-100 text-amber-700" },
-  cancelled: { label: "キャンセル", cls: "bg-red-100 text-red-600" },
+const META: Record<string, { label: string; dot: string }> = {
+  created: { label: "予約", dot: "#3b82f6" },   // 青
+  moved: { label: "変更", dot: "#f59e0b" },     // 黄
+  cancelled: { label: "キャンセル", dot: "#ef4444" }, // 赤
+};
+
+// 担当者の色（阿部→青、澁谷→緑、萩原→紫、林→黄）
+const STAFF_COLOR: Record<string, string> = {
+  阿部: "#2563eb",
+  澁谷: "#16a34a",
+  萩原: "#9333ea",
+  林: "#ca8a04",
+};
+const staffColor = (name: string | null | undefined): string | null => {
+  if (!name) return null;
+  for (const key of Object.keys(STAFF_COLOR)) if (name.includes(key)) return STAFF_COLOR[key];
+  return null;
 };
 
 export default function HistoryBoard() {
@@ -106,35 +119,39 @@ export default function HistoryBoard() {
               }
               // detail に担当が含まれていなくても（キャンセル等）、予約の担当を表示
               if (!staffName && st) staffName = st.name;
+              const canLine = !!(l.appointment_id && ap?.line_user_id);
+              const stColor = staffColor(staffName) || st?.color || "#334155";
               return (
-                <li key={l.id} className="flex items-center gap-2 px-3 py-2">
-                  <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-bold ${m.cls}`}>{m.label}</span>
-                  <span className="shrink-0 text-sm font-bold text-slate-800">{l.patient_name || "（未登録）"}</span>
-                  {l.appointment_id && ap?.line_user_id && (
+                <li key={l.id} className="flex items-center gap-1.5 px-2.5 py-2">
+                  {/* ステータス（予約=青 / 変更=黄 / キャンセル=赤） */}
+                  <span className="shrink-0 inline-block h-3 w-3 rounded-full" style={{ backgroundColor: m.dot }} title={m.label} aria-label={m.label} />
+                  {/* 名前（LINE友だちは押すとLINE送信） */}
+                  {canLine ? (
                     <button
                       type="button"
                       onClick={() => setMsgTarget({ appointmentId: l.appointment_id as string, name: l.patient_name || "" })}
-                      title="LINEメッセージを送る"
-                      aria-label="LINEメッセージを送る"
-                      className="shrink-0 rounded p-0.5 leading-none text-[#06C755] active:opacity-50"
+                      title="押すとLINEメッセージを送れます"
+                      className="shrink-0 text-sm font-bold text-slate-800 underline decoration-[#06C755] decoration-2 underline-offset-2 active:opacity-50"
                     >
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 3C6.9 3 2.75 6.4 2.75 10.6c0 2.37 1.3 4.49 3.35 5.9.17.11.27.3.25.5l-.2 1.86c-.04.36.33.62.65.46l2.3-1.2a.6.6 0 0 1 .42-.05c.56.12 1.14.18 1.73.18 5.1 0 9.25-3.4 9.25-7.65C21.25 6.4 17.1 3 12 3Z" />
-                      </svg>
+                      {l.patient_name || "（未登録）"}
                     </button>
+                  ) : (
+                    <span className="shrink-0 text-sm font-bold text-slate-800">{l.patient_name || "（未登録）"}</span>
                   )}
                   {parentTsuden && (
-                    <span title="保護者・全身通電オプション" className="shrink-0 rounded bg-slate-100 px-0.5 text-[11px] leading-none">⚡️</span>
+                    <span title="保護者・全身通電オプション" className="shrink-0 text-[11px] leading-none">⚡️</span>
                   )}
-                  <span className="flex min-w-0 flex-1 items-center gap-1.5 text-[12px] text-slate-500">
+                  {/* 予約時間・担当・メニュー */}
+                  <span className="flex min-w-0 flex-1 items-center gap-1 text-[12px] text-slate-500">
                     <span className="shrink-0 whitespace-nowrap">{detailText}</span>
                     {staffName && (
-                      <span className="shrink-0 whitespace-nowrap font-bold" style={{ color: st?.color || "#334155" }}>/ {staffName}</span>
+                      <span className="shrink-0 whitespace-nowrap font-bold" style={{ color: stColor }}>/ {staffName}</span>
                     )}
                     {menu && (
-                      <span className="min-w-0 truncate rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-500">{menu}</span>
+                      <span className="min-w-0 truncate rounded bg-slate-100 px-1 py-0.5 text-[10px] font-bold text-slate-500">{menu}</span>
                     )}
                   </span>
+                  {/* 予約取得時間 */}
                   <span className="shrink-0 text-[11px] tabnum text-slate-400">{fmt(l.created_at)}</span>
                 </li>
               );
