@@ -121,10 +121,12 @@ export default function HistoryBoard() {
               if (!staffName && st) staffName = st.name;
               const canLine = !!(l.appointment_id && ap?.line_user_id);
               const stColor = staffColor(staffName) || st?.color || "#334155";
+              // 左の○: キャンセルは赤、それ以外は担当の色
+              const dotColor = l.action === "cancelled" ? "#ef4444" : (staffColor(staffName) || st?.color || "#94a3b8");
               return (
                 <li key={l.id} className="flex items-center gap-1.5 px-2.5 py-2">
-                  {/* ステータス（予約=青 / 変更=黄 / キャンセル=赤） */}
-                  <span className="shrink-0 inline-block h-3 w-3 rounded-full" style={{ backgroundColor: m.dot }} title={m.label} aria-label={m.label} />
+                  {/* 状態: キャンセル=赤 / それ以外は担当の色（阿部青・澁谷緑・萩原紫・林黄 …） */}
+                  <span className="shrink-0 inline-block h-3 w-3 rounded-full" style={{ backgroundColor: dotColor }} title={`${m.label}${staffName ? " / " + staffName : ""}`} aria-label={`${m.label}${staffName ? " / " + staffName : ""}`} />
                   {/* 名前（LINE友だちは押すとLINE送信） */}
                   {canLine ? (
                     <button
