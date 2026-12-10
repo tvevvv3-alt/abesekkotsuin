@@ -115,9 +115,12 @@ export default function HistoryBoard() {
                       type="button"
                       onClick={() => setMsgTarget({ appointmentId: l.appointment_id as string, name: l.patient_name || "" })}
                       title="LINEメッセージを送る"
-                      className="shrink-0 rounded-md border border-green-300 px-1.5 py-0.5 text-[11px] font-bold text-green-700 active:bg-green-50"
+                      aria-label="LINEメッセージを送る"
+                      className="shrink-0 rounded p-0.5 leading-none text-[#06C755] active:opacity-50"
                     >
-                      ✉️ LINE
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M12 3C6.9 3 2.75 6.4 2.75 10.6c0 2.37 1.3 4.49 3.35 5.9.17.11.27.3.25.5l-.2 1.86c-.04.36.33.62.65.46l2.3-1.2a.6.6 0 0 1 .42-.05c.56.12 1.14.18 1.73.18 5.1 0 9.25-3.4 9.25-7.65C21.25 6.4 17.1 3 12 3Z" />
+                      </svg>
                     </button>
                   )}
                   {parentTsuden && (
