@@ -121,7 +121,6 @@ export default function HistoryBoard() {
               if (!staffName && st) staffName = st.name;
               const canLine = !!(l.appointment_id && ap?.line_user_id);
               const isTaikan = /体幹/.test(ap?.service_name || "") || /体幹/.test(l.detail || "");
-              const stColor = staffColor(staffName) || st?.color || "#334155";
               // 左の印: キャンセル=赤□ / 変更=グレー□ / それ以外は担当の色○（体幹教室=オレンジ）
               const isMoved = l.action === "moved";
               const isCancelled = l.action === "cancelled";
@@ -150,12 +149,9 @@ export default function HistoryBoard() {
                   {parentTsuden && (
                     <span title="保護者・全身通電オプション" className="shrink-0 text-[11px] leading-none">⚡️</span>
                   )}
-                  {/* 予約時間・担当・メニュー */}
+                  {/* 予約時間・メニュー（担当は左の○の色で表現） */}
                   <span className="flex min-w-0 flex-1 items-center gap-1 text-[12px] text-slate-500">
                     <span className="shrink-0 whitespace-nowrap">{detailText}</span>
-                    {staffName && (
-                      <span className="shrink-0 whitespace-nowrap font-bold" style={{ color: stColor }}>/ {staffName}</span>
-                    )}
                     {menu && (
                       <span className="min-w-0 truncate rounded bg-slate-100 px-1 py-0.5 text-[10px] font-bold text-slate-500">{menu}</span>
                     )}
