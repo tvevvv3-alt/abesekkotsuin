@@ -129,6 +129,10 @@ export default function HistoryBoard() {
                 : isMoved ? "#94a3b8"
                 : isTaikan ? "#f97316"
                 : (staffColor(staffName) || st?.color || "#94a3b8");
+              // 名前の下線: 標準グレー / 担当ごとに色（体幹=オレンジ）/ キャンセルは赤
+              const underlineColor = isCancelled ? "#ef4444"
+                : isTaikan ? "#f97316"
+                : (staffColor(staffName) || st?.color || "#94a3b8");
               return (
                 <li key={l.id} className="flex items-center gap-1.5 px-2.5 py-2">
                   {/* 状態: キャンセル=赤□ / 変更=グレー□ / 予約=担当の色○（阿部青・澁谷緑・萩原紫・林黄・体幹教室橙 …） */}
@@ -139,7 +143,8 @@ export default function HistoryBoard() {
                       type="button"
                       onClick={() => setMsgTarget({ appointmentId: l.appointment_id as string, name: l.patient_name || "" })}
                       title="押すとLINEメッセージを送れます"
-                      className={`shrink-0 text-sm font-bold text-slate-800 underline decoration-[1px] underline-offset-2 active:opacity-50 ${isCancelled ? "decoration-[#ef4444]/70" : "decoration-[#06C755]/70"}`}
+                      className="shrink-0 text-sm font-bold text-slate-800 underline decoration-[1px] underline-offset-2 active:opacity-50"
+                      style={{ textDecorationColor: underlineColor }}
                     >
                       {l.patient_name || "（未登録）"}
                     </button>
