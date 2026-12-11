@@ -99,8 +99,8 @@ function LoginInner() {
       if (prev.length >= 4) return prev;
       const nextPin = prev + d;
       if (nextPin.length === 4) {
-        // 4桁そろったら自動で照合
-        setTimeout(() => submit(nextPin), 120);
+        // 4桁そろったら自動で照合（次フレームで＝4つ目のドットを描画してから）
+        requestAnimationFrame(() => submit(nextPin));
       }
       return nextPin;
     });
@@ -156,9 +156,9 @@ function LoginInner() {
             <button
               key={k}
               type="button"
-              onClick={() => press(k)}
+              onPointerDown={(e) => { e.preventDefault(); press(k); }}
               disabled={busy}
-              className="rounded-xl bg-slate-100 py-4 text-2xl font-semibold text-slate-800 active:bg-slate-200 disabled:opacity-50"
+              className="touch-manipulation select-none rounded-xl bg-slate-100 py-4 text-2xl font-semibold text-slate-800 transition-colors active:bg-blue-200 disabled:opacity-50"
             >
               {k}
             </button>
@@ -166,17 +166,17 @@ function LoginInner() {
           <span />
           <button
             type="button"
-            onClick={() => press("0")}
+            onPointerDown={(e) => { e.preventDefault(); press("0"); }}
             disabled={busy}
-            className="rounded-xl bg-slate-100 py-4 text-2xl font-semibold text-slate-800 active:bg-slate-200 disabled:opacity-50"
+            className="touch-manipulation select-none rounded-xl bg-slate-100 py-4 text-2xl font-semibold text-slate-800 transition-colors active:bg-blue-200 disabled:opacity-50"
           >
             0
           </button>
           <button
             type="button"
-            onClick={back}
+            onPointerDown={(e) => { e.preventDefault(); back(); }}
             disabled={busy}
-            className="rounded-xl py-4 text-xl font-medium text-slate-500 active:bg-slate-100 disabled:opacity-50"
+            className="touch-manipulation select-none rounded-xl py-4 text-xl font-medium text-slate-500 active:bg-slate-100 disabled:opacity-50"
             aria-label="一文字消す"
           >
             ⌫
