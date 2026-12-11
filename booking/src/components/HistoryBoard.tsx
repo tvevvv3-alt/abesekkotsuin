@@ -137,28 +137,28 @@ export default function HistoryBoard() {
                 <li key={l.id} className="flex items-center gap-1.5 px-2.5 py-2">
                   {/* 状態: キャンセル=赤□ / 変更=グレー□ / 予約=担当の色○（阿部青・澁谷緑・萩原紫・林黄・体幹教室橙 …） */}
                   <span className={`shrink-0 inline-block h-3 w-3 ${isSquare ? "rounded-[3px]" : "rounded-full"}`} style={{ backgroundColor: dotColor }} title={`${m.label}${staffName ? " / " + staffName : ""}`} aria-label={`${m.label}${staffName ? " / " + staffName : ""}`} />
-                  {/* 名前（LINE友だちは押すとLINE送信） */}
+                  {/* 名前（列を固定して整列・LINE友だちは押すと送信） */}
                   {canLine ? (
                     <button
                       type="button"
                       onClick={() => setMsgTarget({ appointmentId: l.appointment_id as string, name: l.patient_name || "" })}
                       title="押すとLINEメッセージを送れます"
-                      className="shrink-0 text-sm font-bold text-slate-800 underline decoration-[1px] underline-offset-2 active:opacity-50"
+                      className="w-[5.25rem] shrink-0 truncate text-left text-sm font-bold text-slate-800 underline decoration-[1px] underline-offset-2 active:opacity-50"
                       style={{ textDecorationColor: underlineColor }}
                     >
                       {l.patient_name || "（未登録）"}
                     </button>
                   ) : (
-                    <span className="shrink-0 text-sm font-bold text-slate-800">{l.patient_name || "（未登録）"}</span>
+                    <span className="w-[5.25rem] shrink-0 truncate text-sm font-bold text-slate-800">{l.patient_name || "（未登録）"}</span>
                   )}
-                  {parentTsuden && (
-                    <span title="保護者・全身通電オプション" className="shrink-0 text-[11px] leading-none">⚡️</span>
-                  )}
-                  {/* 予約時間・メニュー（担当は左の○の色で表現） */}
-                  <span className="flex min-w-0 flex-1 items-center gap-1 text-[12px] text-slate-500">
-                    <span className="shrink-0 whitespace-nowrap">{detailText}</span>
+                  {/* 親通電マーク（有無に関わらず幅を確保して整列） */}
+                  <span className="w-4 shrink-0 text-center text-[11px] leading-none" title={parentTsuden ? "保護者・全身通電オプション" : undefined}>{parentTsuden ? "⚡️" : ""}</span>
+                  {/* 予約日時（列を固定） */}
+                  <span className="w-[5.25rem] shrink-0 whitespace-nowrap text-[12px] tabnum text-slate-500">{detailText}</span>
+                  {/* メニュー */}
+                  <span className="flex min-w-0 flex-1 items-center">
                     {menu && (
-                      <span className="min-w-0 truncate rounded bg-slate-100 px-1 py-0.5 text-[10px] font-bold text-slate-500">{menu}</span>
+                      <span className="max-w-full truncate rounded bg-slate-100 px-1 py-0.5 text-[10px] font-bold text-slate-500">{menu}</span>
                     )}
                   </span>
                   {/* 予約取得時間 */}
