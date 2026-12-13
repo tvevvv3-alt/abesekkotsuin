@@ -80,6 +80,8 @@ export default function ServicesAdmin() {
   const [shortDesc, setShortDesc] = useState("");
   const [badge, setBadge] = useState("");
   const [priceNote, setPriceNote] = useState("");
+  const [variantGroup, setVariantGroup] = useState(""); // 時間バリエーションのグループ名（同名同士を1カードに）
+  const [variantLabel, setVariantLabel] = useState(""); // このメニューの時間ラベル（例: 20分）
   const [imagePath, setImagePath] = useState("");
   const [uploading, setUploading] = useState(false);
   const [staffIds, setStaffIds] = useState<Set<string>>(new Set());
@@ -125,6 +127,8 @@ export default function ServicesAdmin() {
     setShortDesc("");
     setBadge("");
     setPriceNote("");
+    setVariantGroup("");
+    setVariantLabel("");
     setImagePath("");
     setStaffIds(new Set());
     setPriceMap({});
@@ -156,6 +160,8 @@ export default function ServicesAdmin() {
     setShortDesc(s.short_desc || "");
     setBadge(s.badge || "");
     setPriceNote(s.price_note || "");
+    setVariantGroup((s as unknown as { variant_group?: string | null }).variant_group || "");
+    setVariantLabel((s as unknown as { variant_label?: string | null }).variant_label || "");
     setImagePath(s.image_path || "");
     setStaffIds(new Set(links.filter((l) => l.service_id === s.id).map((l) => l.staff_id)));
     const pm: Record<string, { ini: string; rep: string }> = {};
@@ -244,6 +250,8 @@ export default function ServicesAdmin() {
         short_desc: shortDesc.trim() || null,
         badge: badge.trim() || null,
         price_note: priceNote.trim() || null,
+        variant_group: variantGroup.trim() || null,
+        variant_label: variantLabel.trim() || null,
         image_path: imagePath.trim() || null,
         after_hours: afterHours,
         // class_starts は体幹教室のクラス開始時刻と共用のため、時間外のときだけ書き換える
@@ -544,7 +552,33 @@ export default function ServicesAdmin() {
                   className="w-full rounded-md border px-2 py-1.5 text-sm"
                 />
               </label>
+              <label className="block">
+                <span className="mb-1 block text-xs text-slate-500">時間バリエーション：グループ名</span>
+                <input
+                  value={variantGroup}
+                  onChange={(e) => setVariantGroup(e.target.value)}
+                  placeholder="例：ハイチャージ全身通電（同名の2メニューが1カードに）"
+                  className="w-full rounded-md border px-2 py-1.5 text-sm"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-xs text-slate-500">時間バリエーション：この時間の表示</span>
+                <input
+                  value={variantLabel}
+                  onChange={(e) => setVariantLabel(e.target.value)}
+                  placeholder="例：20分 ／ 40分"
+                  className="w-full rounded-md border px-2 py-1.5 text-sm"
+                />
+              </label>
             </div>
+            {variantGroup.trim() && (
+              <p className="mb-2 rounded-md bg-amber-50 px-2 py-1.5 text-[11px] leading-relaxed text-amber-800">
+                💡 同じ「グループ名」を付けたメニュー同士が、患者の予約画面で<b>1つのカード</b>にまとまり、
+                タップすると「{variantLabel.trim() || "時間"}」などで選べます。<br />
+                例：「ハイチャージ全身通電」を20分用・40分用の2メニュー作成し、両方に同じグループ名、
+                それぞれに「20分」「40分」と入力。カードの見出しは<b>患者向け表示名</b>を揃えてください。
+              </p>
+            )}
 
             <div className="mb-3">
               <span className="mb-1 block text-xs text-slate-500">メニュー画像（一覧カードに表示）</span>

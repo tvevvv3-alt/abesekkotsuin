@@ -71,6 +71,8 @@ export interface Service {
   personal_unit_price: number | null; // 1回あたりの料金
   personal_pack_price: number | null; // 10回分（回数券）の料金
   personal_valid_months: number | null; // 有効期限（月）
+  variant_group: string | null; // 同じ値のメニューを患者画面で1カードにまとめる（空=通常）
+  variant_label: string | null; // カード内の時間選択ラベル（例: 20分 / 40分）
 }
 
 // メニューを構成する工程テンプレート

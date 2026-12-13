@@ -434,6 +434,36 @@ export default function BookingWizard() {
     // 管理画面（メニュー・工程設定）で並び替えた順（sort_order）をそのまま表示する。
     return base;
   }, [mainServices, category]);
+  // 時間バリエーション：同じ variant_group のメニューを1カードにまとめる。
+  // 表示順は最初に出てきた位置。グループ内は所要時間の短い順（20分→40分）。
+  type DisplayUnit =
+    | { kind: "single"; svc: ServiceWithSteps }
+    | { kind: "group"; key: string; svcs: ServiceWithSteps[]; rep: ServiceWithSteps };
+  const displayUnits = useMemo<DisplayUnit[]>(() => {
+    const out: DisplayUnit[] = [];
+    const groups = new Map<string, ServiceWithSteps[]>();
+    for (const s of shownServices) {
+      const g = (s.variant_group || "").trim();
+      if (g) {
+        if (!groups.has(g)) {
+          groups.set(g, []);
+          out.push({ kind: "group", key: g, svcs: [], rep: s });
+        }
+        groups.get(g)!.push(s);
+      } else {
+        out.push({ kind: "single", svc: s });
+      }
+    }
+    return out.map((u) => {
+      if (u.kind !== "group") return u;
+      const svcs = [...(groups.get(u.key) || [])].sort(
+        (a, b) => totalDuration(a.steps) - totalDuration(b.steps) || a.sort_order - b.sort_order
+      );
+      // グループに1件しかなければ通常カード扱い
+      if (svcs.length <= 1) return { kind: "single", svc: svcs[0] } as DisplayUnit;
+      return { kind: "group", key: u.key, svcs, rep: svcs[0] };
+    });
+  }, [shownServices]);
   // 時間外予約メニュー（この院で受付中の after_hours サービス。複数可＝患者が選ぶ）
   const afterHoursServices = useMemo(
     () =>
@@ -443,6 +473,7 @@ export default function BookingWizard() {
     [clinicServices]
   );
   const [ahServiceId, setAhServiceId] = useState<string>("");
+  const [openGroup, setOpenGroup] = useState<string | null>(null); // 時間バリエーション：展開中グループ
   // 実際に表示・予約に使う時間外サービス（選択中／未選択なら先頭）
   const afterHoursService = useMemo(
     () => afterHoursServices.find((s) => s.id === ahServiceId) || afterHoursServices[0] || null,
@@ -473,6 +504,77 @@ export default function BookingWizard() {
         ? [part(inis, "初診")].filter(Boolean)
         : [part(inis, "初診"), part(reps, "再診")].filter(Boolean);
     return parts.length ? parts.join(" ・ ") : null;
+  }
+
+  // メニューカード（通常／グループ代表で共用）。
+  // override.durationText / priceText で表示を差し替え、caretDown でグループの展開カードにする。
+  function renderServiceCard(
+    s: ServiceWithSteps,
+    onClick: () => void,
+    override?: { durationText?: string; priceText?: string | null; caretDown?: boolean; open?: boolean; k?: string }
+  ) {
+    const stopped = !s.new_booking;
+    const label = s.patient_name || s.name;
+    const d = s.short_desc || s.description;
+    const hero = s.recommended && !stopped;
+    const ribbon = !hero && !stopped && !!s.badge;
+    const priceLabel = override && "priceText" in override ? override.priceText : (s.price_note?.trim() || menuPriceLabel(s.id));
+    const durationText = override?.durationText ?? `所要 約${totalDuration(s.steps)}分${s.capacity > 1 ? `・定員${s.capacity}名` : ""}`;
+    return (
+      <button
+        key={override?.k ?? s.id}
+        onClick={onClick}
+        className={`relative flex w-full items-stretch text-left transition ${
+          hero
+            ? "mt-1.5 gap-3.5 rounded-2xl border-2 border-amber-400 bg-gradient-to-b from-amber-50 to-white p-4 pt-6 shadow-md active:bg-amber-100/60"
+            : ribbon
+            ? "mt-1.5 gap-3 rounded-2xl border border-slate-200 bg-white p-3 pt-5 active:bg-slate-50"
+            : "gap-3 rounded-2xl border border-slate-200 bg-white p-3 active:bg-slate-50"
+        }`}
+      >
+        {hero && (
+          <span className="absolute -top-3 left-3 z-10 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 px-3.5 py-1 text-[12.5px] font-black text-white shadow-md ring-2 ring-white">
+            ★ 迷ったらコレ！
+          </span>
+        )}
+        {ribbon && (
+          <span className="absolute -top-3 left-3 z-10 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 px-3.5 py-1 text-[12.5px] font-black text-white shadow-md ring-2 ring-white">
+            {s.badge}
+          </span>
+        )}
+        <MenuThumb service={s} big={hero} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className={`font-bold text-slate-900 ${hero ? "text-[17px] leading-snug" : ""}`}>{label}</span>
+            {!hero && !ribbon && <MenuBadge service={s} stopped={stopped} />}
+            {hero && stopped && <MenuBadge service={s} stopped={stopped} />}
+          </div>
+          {d && (
+            <p className={`mt-1 leading-relaxed ${hero ? "text-[13px] text-slate-600" : "line-clamp-2 text-xs text-slate-500"}`}>
+              {d}
+            </p>
+          )}
+          <div className="mt-auto pt-1.5">
+            {priceLabel && (
+              <div className={`font-bold ${hero ? "text-[12.5px]" : "text-[11px]"}`} style={{ color: GOLD }}>
+                {priceLabel}
+              </div>
+            )}
+            <div className={`text-slate-400 ${hero ? "text-[11.5px]" : "text-[11px]"}`}>{durationText}</div>
+          </div>
+        </div>
+        <span className={`flex shrink-0 items-center ${hero ? "text-xl text-amber-500" : "text-lg text-slate-300"}`}>
+          {override?.caretDown ? (override.open ? "⌄" : "›") : "›"}
+        </span>
+      </button>
+    );
+  }
+  // グループの料金表示（各時間の最小額〜）
+  function groupPriceLabel(svcs: ServiceWithSteps[]): string | null {
+    const labels = svcs.map((v) => v.price_note?.trim() || menuPriceLabel(v.id)).filter(Boolean) as string[];
+    if (!labels.length) return null;
+    // 全部同じならその1つ、違えば「20分 …／40分 …」をまとめず代表のみ（詳細は展開で表示）
+    return labels[0];
   }
 
   // 時間外の固定開始時刻（インライン表示用）
@@ -1125,61 +1227,50 @@ export default function BookingWizard() {
             </div>
           )}
           <div className="space-y-3">
-            {shownServices.map((s) => {
-              const stopped = !s.new_booking;
-              const label = s.patient_name || s.name;
-              const desc = s.short_desc || s.description;
-              const hero = s.recommended && !stopped; // 主役カード（迷ったらコレ）
-              const ribbon = !hero && !stopped && !!s.badge; // 自作バッジを「迷ったらコレ」風の上部リボンで表示
-              const priceLabel = s.price_note?.trim() || menuPriceLabel(s.id);
+            {displayUnits.map((u) => {
+              if (u.kind === "single") {
+                return renderServiceCard(u.svc, () => pickService(u.svc.id));
+              }
+              // 時間バリエーション：1カードにまとめ、タップで時間を選ばせる
+              const open = openGroup === u.key;
               return (
-                <button
-                  key={s.id}
-                  onClick={() => pickService(s.id)}
-                  className={`relative flex w-full items-stretch text-left transition ${
-                    hero
-                      ? "mt-1.5 gap-3.5 rounded-2xl border-2 border-amber-400 bg-gradient-to-b from-amber-50 to-white p-4 pt-6 shadow-md active:bg-amber-100/60"
-                      : ribbon
-                      ? "mt-1.5 gap-3 rounded-2xl border border-slate-200 bg-white p-3 pt-5 active:bg-slate-50"
-                      : "gap-3 rounded-2xl border border-slate-200 bg-white p-3 active:bg-slate-50"
-                  }`}
-                >
-                  {hero && (
-                    <span className="absolute -top-3 left-3 z-10 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-amber-600 px-3.5 py-1 text-[12.5px] font-black text-white shadow-md ring-2 ring-white">
-                      ★ 迷ったらコレ！
-                    </span>
+                <div key={`grp-${u.key}`}>
+                  {renderServiceCard(
+                    u.rep,
+                    () => setOpenGroup(open ? null : u.key),
+                    {
+                      k: `grp-card-${u.key}`,
+                      durationText: `時間を選べます（${u.svcs.map((v) => v.variant_label || `${totalDuration(v.steps)}分`).join("・")}）`,
+                      priceText: groupPriceLabel(u.svcs),
+                      caretDown: true,
+                      open,
+                    }
                   )}
-                  {ribbon && (
-                    <span className="absolute -top-3 left-3 z-10 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 px-3.5 py-1 text-[12.5px] font-black text-white shadow-md ring-2 ring-white">
-                      {s.badge}
-                    </span>
+                  {open && (
+                    <div className="mt-2 grid grid-cols-2 gap-2">
+                      {u.svcs.map((v) => {
+                        const vLabel = v.variant_label || `${totalDuration(v.steps)}分`;
+                        const vPrice = v.price_note?.trim() || menuPriceLabel(v.id);
+                        const vStopped = !v.new_booking;
+                        return (
+                          <button
+                            key={v.id}
+                            onClick={() => pickService(v.id)}
+                            disabled={vStopped}
+                            className="flex flex-col items-center rounded-xl border-2 border-amber-300 bg-amber-50 px-3 py-3 text-center active:bg-amber-100 disabled:opacity-50"
+                          >
+                            <span className="text-base font-black text-slate-900">{vLabel}</span>
+                            <span className="mt-0.5 text-[11px] text-slate-500">所要 約{totalDuration(v.steps)}分</span>
+                            {vPrice && (
+                              <span className="mt-1 text-[11px] font-bold" style={{ color: GOLD }}>{vPrice}</span>
+                            )}
+                            {vStopped && <span className="mt-1 text-[10px] font-bold text-slate-400">新規受付停止中</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
                   )}
-                  <MenuThumb service={s} big={hero} />
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className={`font-bold text-slate-900 ${hero ? "text-[17px] leading-snug" : ""}`}>{label}</span>
-                      {!hero && !ribbon && <MenuBadge service={s} stopped={stopped} />}
-                      {hero && stopped && <MenuBadge service={s} stopped={stopped} />}
-                    </div>
-                    {desc && (
-                      <p className={`mt-1 leading-relaxed ${hero ? "text-[13px] text-slate-600" : "line-clamp-2 text-xs text-slate-500"}`}>
-                        {desc}
-                      </p>
-                    )}
-                    <div className="mt-auto pt-1.5">
-                      {priceLabel && (
-                        <div className={`font-bold ${hero ? "text-[12.5px]" : "text-[11px]"}`} style={{ color: GOLD }}>
-                          {priceLabel}
-                        </div>
-                      )}
-                      <div className={`text-slate-400 ${hero ? "text-[11.5px]" : "text-[11px]"}`}>
-                        所要 約{totalDuration(s.steps)}分
-                        {s.capacity > 1 && `・定員${s.capacity}名`}
-                      </div>
-                    </div>
-                  </div>
-                  <span className={`flex shrink-0 items-center ${hero ? "text-xl text-amber-500" : "text-lg text-slate-300"}`}>›</span>
-                </button>
+                </div>
               );
             })}
           </div>
