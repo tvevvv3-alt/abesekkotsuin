@@ -521,4 +521,30 @@
       target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
     });
   });
+
+  /* ---- iOS Safari: 画面回転（横→縦など）後にヒーローのレイアウトが
+         再計算されず半分の幅などで固まる不具合の対策。
+         回転時にヒーローを一瞬だけ display:none にして強制的に再レイアウトさせる。 ---- */
+  (function () {
+    var hero = document.querySelector(".hero");
+    if (!hero) return;
+    function reflowHero() {
+      var disp = hero.style.display;
+      hero.style.display = "none";
+      void hero.offsetHeight; /* reflow */
+      hero.style.display = disp;
+    }
+    function onRotate() {
+      reflowHero();
+      /* Safari は回転直後にビューポート寸法が確定しないことがあるため、少し遅れても再実行 */
+      window.setTimeout(reflowHero, 250);
+      window.setTimeout(reflowHero, 600);
+    }
+    window.addEventListener("orientationchange", onRotate);
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(orientation: portrait)");
+      if (mq.addEventListener) { mq.addEventListener("change", onRotate); }
+      else if (mq.addListener) { mq.addListener(onRotate); }
+    }
+  })();
 })();

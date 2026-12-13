@@ -338,8 +338,10 @@ p { margin: 0; }
   60%,100% { transform: translateY(100%); }
 }
 
-/* ===== PC：ヒーローを2カラムに（左=テキスト濃紺パネル／右=写真を全体表示） ===== */
-@media (min-width: 1000px) {
+/* ===== PC：ヒーローを2カラムに（左=テキスト濃紺パネル／右=写真を全体表示）
+   pointer:fine（マウス操作のPC）限定。スマホ/タブレットでは、回転後に
+   Safariがビューポート幅を誤認識してもこのレイアウトが発動しないようにする。 ===== */
+@media (min-width: 1000px) and (pointer: fine) {
   .hero {
     display: grid;
     grid-template-columns: minmax(400px, 0.9fr) 1.2fr;
