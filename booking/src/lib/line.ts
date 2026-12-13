@@ -50,7 +50,11 @@ export interface ApptInfo {
   staffName?: string | null;
   option?: string | null; // 追加オプション（例：全身通電20分（保護者）＋¥1,500）
   visitTime: string; // "10:00"
+  startMin?: number; // 開始時刻（分）。20:30以降は時間外予約の注記を付ける
 }
+
+// これ以降の予約は「時間外予約」扱い（20:30＝1230分）
+const AFTER_HOURS_MIN = 20 * 60 + 30;
 
 const CLINIC_LABEL = "阿部接骨院 / Total Recoverytation Abe";
 
@@ -181,9 +185,13 @@ export function renderLinkMessage(tpl: string, url: string): string {
 
 // テンプレートに予約情報を差し込む。値が空の「ラベル：」行は自動で消す。
 export function renderMessage(tpl: string, i: ApptInfo): string {
+  // 20:30以降の予約はメニュー名に「（時間外予約）」を付ける
+  const menuText = (i.startMin != null && i.startMin >= AFTER_HOURS_MIN)
+    ? `${i.serviceName}（時間外予約）`
+    : i.serviceName;
   let out = tpl
     .split("{院}").join(i.clinicName)
-    .split("{メニュー}").join(i.serviceName)
+    .split("{メニュー}").join(menuText)
     .split("{日時}").join(i.dateTime)
     .split("{担当}").join(i.staffName || "")
     .split("{来院時刻}").join(i.visitTime);
@@ -290,6 +298,7 @@ export async function buildApptInfo(
     staffName,
     option: optionFromNote(a.note),
     visitTime: `${hh}:${String(mm).padStart(2, "0")}`,
+    startMin: a.start_min,
   };
 }
 
