@@ -304,6 +304,8 @@ export default function BookingWizard() {
 
   const service = services.find((s) => s.id === serviceId) || null;
   const isClass = !!service && service.capacity > 1; // 体幹教室など定員制クラス
+  // 担当不要メニュー：定員1だが、どの工程も担当者を使わない（全身通電など機器のみ）
+  const noStaff = !!service && !isClass && service.steps.length > 0 && !service.steps.some((st) => st.uses_staff);
   const isPersonal = !!service?.personal; // パーソナル（1回／10回分の料金体系）
   // 親御さん向け「全身通電20分」オプションを表示するメニュー：
   // 施術30分／施術30分＋全身通電20分／施術60分／体幹教室
@@ -764,8 +766,8 @@ export default function BookingWizard() {
     setLoadingWeek(true);
     try {
       const [sc, cl, ap, op] = await Promise.all([
-        // クラスは担当者に紐づかないため全担当者の勤務時間（＝営業時間）を使う
-        loadSchedules(supabase, isClass ? undefined : staffId),
+        // クラス・担当不要メニューは担当者に紐づかないため全担当者の勤務時間（＝営業時間）を使う
+        loadSchedules(supabase, (isClass || noStaff) ? undefined : staffId),
         loadClosures(supabase, weekDates),
         loadAppointmentSteps(supabase, weekDates),
         loadOpenings(supabase, weekDates),
@@ -777,7 +779,7 @@ export default function BookingWizard() {
     } finally {
       setLoadingWeek(false);
     }
-  }, [supabase, staffId, weekDates, isClass]);
+  }, [supabase, staffId, weekDates, isClass, noStaff]);
 
   // 部屋（トレーニングルーム）排他：現在のメニューがパーソナル/体幹なら、日付ごとに使用中区間を作る
   const roomBusyByDate = useMemo(() => {
@@ -890,7 +892,7 @@ export default function BookingWizard() {
 
   async function submit() {
     if (!service || !selected) return;
-    if (!isClass && !selectedStaff) return;
+    if (!isClass && !noStaff && !selectedStaff) return;
     // 二重送信ガード：連打・Enter連打でも1回しか実行しない（stateより先に同期で弾く）
     if (submitLock.current) return;
     submitLock.current = true;
@@ -900,8 +902,8 @@ export default function BookingWizard() {
       // 通常予約は p_after_hours を送らない（旧DB関数とも互換）。時間外枠のときだけ付与。
       const params: Record<string, unknown> = {
         p_service_id: service.id,
-        // クラスは担当者に紐づかない
-        p_staff_id: isClass ? null : selectedStaff!.id,
+        // クラス・担当不要メニューは担当者に紐づかない
+        p_staff_id: (isClass || noStaff) ? null : selectedStaff!.id,
         p_date: selected.date,
         p_start_min: selected.startMin,
         p_name: name.trim(),
@@ -1336,7 +1338,11 @@ export default function BookingWizard() {
             {/* 担当者ボタン：押しても画面遷移せずカレンダーだけ切替。
                 このメニューに対応できるスタッフのみ表示。
                 定員制クラス（体幹教室）は担当者を選ばない。 */}
-            {isClass ? (
+            {noStaff ? (
+              <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                担当者の指名はありません。空いているお時間をお選びください。
+              </div>
+            ) : isClass ? (
               <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
                 定員{service.capacity}名のグループレッスンです。空いている時間を選んでください（残り人数を表示）。
               </div>
@@ -1505,7 +1511,7 @@ export default function BookingWizard() {
               classStarts={classStarts}
               afterHours={afterHours}
               afterHoursStarts={afterHours ? classStarts : undefined}
-              staffId={staffId}
+              staffId={noStaff ? "" : staffId}
               weekStart={weekStart}
               schedules={schedules}
               openings={openings}
