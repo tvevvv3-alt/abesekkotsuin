@@ -91,7 +91,9 @@ function staffOrderKey(name: string): number {
 }
 
 const CLASS_COLOR = "#EF6C00"; // 体幹教室＝オレンジ
-const TEXT_SHADOW = "0 1px 0 rgba(0,0,0,.35)"; // 白文字用の影（ぼかし0＝Windowsでもにじまずシャキッと）
+// 白文字用の黒縁取り（ぼかし0＝Windowsでもにじまずシャキッと）。どの色の帯でも白字が読める。
+const TEXT_SHADOW =
+  "1px 1px 0 rgba(0,0,0,.55), -1px 1px 0 rgba(0,0,0,.4), 1px -1px 0 rgba(0,0,0,.4), -1px -1px 0 rgba(0,0,0,.4)";
 
 // 表示用の背景色。白文字が読めるよう明るすぎる色は暗くし、通電(light)は少し薄くする。
 function segColor(hex: string, tone: "light" | "dark"): string {
@@ -101,13 +103,20 @@ function segColor(hex: string, tone: "light" | "dark"): string {
   let g = parseInt(n.slice(2, 4), 16);
   let b = parseInt(n.slice(4, 6), 16);
   if ([r, g, b].some(isNaN)) return hex;
-  // 施術（濃）＝ヘッダーと同じ原色でそろえる
-  if (tone === "dark") return `rgb(${r},${g},${b})`;
-  // 通電（薄）＝原色を白寄りに薄める（見やすさ優先）
-  const a = 0.42;
-  r += (255 - r) * a;
-  g += (255 - g) * a;
-  b += (255 - b) * a;
+  // 通電（薄）＝原色を白寄りに薄める（施術との区別用。薄すぎないよう控えめに）
+  if (tone === "light") {
+    const a = 0.3;
+    r += (255 - r) * a;
+    g += (255 - g) * a;
+    b += (255 - b) * a;
+  }
+  // 白文字が読めるよう、明るすぎる背景（黄色・薄帯など）は暗くする
+  const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+  const cap = tone === "light" ? 205 : 165;
+  if (lum > cap) {
+    const k = cap / lum;
+    r *= k; g *= k; b *= k;
+  }
   return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
 }
 
