@@ -51,6 +51,7 @@ export interface ApptInfo {
   option?: string | null; // 追加オプション（例：全身通電20分（保護者）＋¥1,500）
   visitTime: string; // "10:00"
   startMin?: number; // 開始時刻（分）。20:30以降は時間外予約の注記を付ける
+  patientName?: string | null; // 予約者名（{名前}タグ用）
 }
 
 // これ以降の予約は「時間外予約」扱い（20:30＝1230分）
@@ -61,6 +62,8 @@ const CLINIC_LABEL = "阿部接骨院 / Total Recoverytation Abe";
 // 差し込みタグ付きの既定テンプレート（管理画面で上書き可能）
 export const DEFAULT_CONFIRM_TEXT = [
   "【ご予約ありがとうございます】",
+  "",
+  "{名前}様",
   "",
   "■院　　：{院}",
   "■メニュー：{メニュー}",
@@ -190,6 +193,7 @@ export function renderMessage(tpl: string, i: ApptInfo): string {
     ? `${i.serviceName}（時間外予約）`
     : i.serviceName;
   let out = tpl
+    .split("{名前}").join((i.patientName ?? "").trim())
     .split("{院}").join(i.clinicName)
     .split("{メニュー}").join(menuText)
     .split("{日時}").join(i.dateTime)
@@ -206,15 +210,27 @@ export function renderMessage(tpl: string, i: ApptInfo): string {
     else lines.push(optLine);
     out = lines.join("\n");
   }
-  // 「■担当　：」のように値が空になったラベル行・空の{オプション}行を削除
+  // 「■担当　：」のように値が空になったラベル行・空の{オプション}行・名前が空の「様」だけの行を削除
   return out
     .split("\n")
     .filter((line) => !/^[^：\n]*：\s*$/.test(line))
+    .filter((line) => !/^(様|さん|さま)\s*$/.test(line.trim()))
     .join("\n");
 }
 
+// 確認テンプレに {名前} が無ければ、見出し【…】の直後に「{名前}様」を差し込む。
+export function withNameLine(tpl: string): string {
+  const t = tpl || "";
+  if (t.includes("{名前}")) return t;
+  const lines = t.split("\n");
+  const headIdx = lines.findIndex((l) => /^【.*】/.test(l.trim()));
+  const insertAt = headIdx >= 0 ? headIdx + 1 : 0;
+  lines.splice(insertAt, 0, "", "{名前}様");
+  return lines.join("\n");
+}
+
 export function buildConfirmText(i: ApptInfo): string {
-  return renderMessage(DEFAULT_CONFIRM_TEXT, i);
+  return renderMessage(withNameLine(DEFAULT_CONFIRM_TEXT), i);
 }
 
 // キャンセル完了メッセージ（tpl未指定なら既定）
@@ -235,6 +251,7 @@ export interface ApptRow {
   start_min: number;
   service_name: string | null;
   note?: string | null;
+  patient_name?: string | null;
 }
 
 // 予約メモから患者向けのオプション表記を作る（保護者・全身通電など）
@@ -299,6 +316,7 @@ export async function buildApptInfo(
     option: optionFromNote(a.note),
     visitTime: `${hh}:${String(mm).padStart(2, "0")}`,
     startMin: a.start_min,
+    patientName: a.patient_name ?? null,
   };
 }
 

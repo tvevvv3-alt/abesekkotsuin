@@ -8,6 +8,7 @@ import {
   pushText,
   renderMessage,
   verifyLineUser,
+  withNameLine,
 } from "@/lib/line";
 import { verifyState } from "@/lib/line-state";
 import { notifyStaff } from "@/lib/push";
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
   if (!lineMessagingConfigured()) return NextResponse.json({ ok: true, sent: false });
   if (appt.confirm_sent_at) return NextResponse.json({ ok: true, sent: false });
 
-  const tpl = s?.confirm_text?.trim() || DEFAULT_CONFIRM_TEXT;
+  const tpl = withNameLine(s?.confirm_text?.trim() || DEFAULT_CONFIRM_TEXT);
   const r = await pushText(userId, renderMessage(tpl, info));
   if (r.ok) {
     await admin.from("appointments").update({ confirm_sent_at: new Date().toISOString() }).eq("id", appointmentId);

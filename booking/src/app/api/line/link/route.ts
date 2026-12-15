@@ -9,6 +9,7 @@ import {
   maybeAutoSendQuestionnaire,
   pushText,
   renderMessage,
+  withNameLine,
 } from "@/lib/line";
 import { notifyStaff } from "@/lib/push";
 import { getBaseUrl } from "@/lib/url";
@@ -89,7 +90,7 @@ export async function POST(req: NextRequest) {
   } else if (appt.confirm_sent_at) {
     sendError = "already sent";
   } else {
-    const tpl = s?.confirm_text?.trim() || DEFAULT_CONFIRM_TEXT;
+    const tpl = withNameLine(s?.confirm_text?.trim() || DEFAULT_CONFIRM_TEXT);
     const r = await pushText(userId, renderMessage(tpl, info));
     if (r.ok) {
       await admin
