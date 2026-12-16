@@ -72,7 +72,7 @@ interface ApptWithSteps extends Appointment {
 
 const KAWANISHI_COLOR = "#3F51B5"; // 川西整体院＝阿部の青（カレンダーに合わせる）
 const CLASS_COLOR = "#EF6C00"; // 体幹教室＝オレンジ
-const DENDEN_COLOR = "#0E7490"; // 全身通電＝ティール（他の担当色と被らない）
+const DENDEN_COLOR = "#8A2846"; // 全身通電＝ワインレッド（他の担当色と被らない）
 // 白文字用の黒縁取り（ぼかし0＝Windowsでもにじまずシャキッと）。どの色の帯でも白字が読める。
 const TEXT_SHADOW =
   "1px 1px 0 rgba(0,0,0,.55), -1px 1px 0 rgba(0,0,0,.4), 1px -1px 0 rgba(0,0,0,.4), -1px -1px 0 rgba(0,0,0,.4)";
@@ -1149,9 +1149,15 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
                       {appt.status === "done" && (
                         <span className="absolute right-0.5 top-0.5 z-30 rounded bg-white/90 px-1 text-[9px] font-bold text-slate-600">済</span>
                       )}
-                      {/* 色なし・名前だけ（白地＋枠線＋黒文字） */}
-                      <div className="absolute inset-0 flex items-start justify-start overflow-hidden rounded-[4px] border border-slate-300 bg-white px-1 py-0.5 text-left">
-                        <span className="w-full overflow-hidden whitespace-nowrap text-[11.5px] font-semibold leading-[1.15] text-slate-800">
+                      {/* ワインレッド＋白文字（名前のみ） */}
+                      <div
+                        className="absolute inset-0 flex items-start justify-start overflow-hidden rounded-[4px] px-1 py-0.5 text-left"
+                        style={{ backgroundColor: DENDEN_COLOR, border: "0.5px solid rgba(255,255,255,.95)" }}
+                      >
+                        <span
+                          className="w-full overflow-hidden whitespace-nowrap text-[11.5px] font-semibold leading-[1.15] text-white"
+                          style={{ textShadow: TEXT_SHADOW }}
+                        >
                           {appt.patient_name || "（未登録）"}
                         </span>
                       </div>
