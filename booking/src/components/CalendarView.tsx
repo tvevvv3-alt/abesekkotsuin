@@ -91,6 +91,7 @@ function staffOrderKey(name: string): number {
 }
 
 const CLASS_COLOR = "#EF6C00"; // 体幹教室＝オレンジ
+const DENDEN_COLOR = "#A61E3C"; // 全身通電＝赤みの強いワインレッド（ボードと統一）
 // 白文字用の黒縁取り（ぼかし0＝Windowsでもにじまずシャキッと）。どの色の帯でも白字が読める。
 const TEXT_SHADOW =
   "1px 1px 0 rgba(0,0,0,.55), -1px 1px 0 rgba(0,0,0,.4), 1px -1px 0 rgba(0,0,0,.4), -1px -1px 0 rgba(0,0,0,.4)";
@@ -341,6 +342,22 @@ export default function CalendarView({
     () => new Set(services.filter((s) => s.capacity > 1).map((s) => s.id)),
     [services]
   );
+  // 全身通電（担当を使わない工程だけ＝機器のみ・定員1）→ ワインレッドで統一
+  const dendenIds = useMemo(
+    () =>
+      new Set(
+        services
+          .filter(
+            (s) =>
+              (s.capacity ?? 1) === 1 &&
+              s.category !== "川西整体院" &&
+              (s.steps?.length ?? 0) > 0 &&
+              !s.steps.some((x) => x.uses_staff)
+          )
+          .map((s) => s.id)
+      ),
+    [services]
+  );
   // パーソナル回数券メニュー（名前の前にPマーク）
   const personalIds = useMemo(
     () => new Set(services.filter((s) => (s as unknown as { personal?: boolean }).personal).map((s) => s.id)),
@@ -351,6 +368,8 @@ export default function CalendarView({
       ? abeColor
       : classIds.has(a.service_id ?? "")
       ? CLASS_COLOR
+      : dendenIds.has(a.service_id ?? "")
+      ? DENDEN_COLOR
       : staffColor(a.staff_id);
 
   // メモの色パレット：濃（担当順＋体幹）／薄（その通電色）／メモ用の汎用色
@@ -1060,7 +1079,7 @@ export default function CalendarView({
                     style={{
                       top: segTop,
                       height: segH,
-                      backgroundColor: segColor(col, sg.tone),
+                      backgroundColor: dendenIds.has(a.service_id ?? "") ? DENDEN_COLOR : segColor(col, sg.tone),
                       border: HAIRLINE,
                       ...dendenTf,
                     }}
