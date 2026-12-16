@@ -173,7 +173,8 @@ function apptSegments(a: ApptWithSteps): Seg[] {
   let cursor = blockStart;
   const out: Seg[] = [];
   for (const seg of merged) {
-    let end = snap(seg.e);
+    // 終端は切り上げ（40分など枠をまたぐ工程が1枠に潰れないよう、占有枠の末端まで伸ばす）
+    let end = Math.ceil(seg.e / SNAP) * SNAP;
     if (end <= cursor) end = cursor + SNAP;
     out.push({ s: cursor, e: end, tone: seg.tone });
     cursor = end;
