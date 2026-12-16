@@ -1127,7 +1127,8 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
               >
                 {dendenCards().map(({ appt, s, e, lane, cols }) => {
                   const topSnap = snap(s);
-                  const botSnap = Math.max(snap(e), topSnap + GRID_STEP);
+                  // 40分など枠をまたぐ予約は、占有する枠の末端まで伸ばす（＝2枠分の高さ）
+                  const botSnap = Math.max(Math.ceil(e / GRID_STEP) * GRID_STEP, topSnap + GRID_STEP);
                   const cardTop = yFor(topSnap);
                   const w = 100 / cols;
                   return (
@@ -1148,14 +1149,9 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
                       {appt.status === "done" && (
                         <span className="absolute right-0.5 top-0.5 z-30 rounded bg-white/90 px-1 text-[9px] font-bold text-slate-600">済</span>
                       )}
-                      <div
-                        className="absolute inset-0 flex items-start justify-start overflow-hidden rounded-[4px] px-1 py-0.5 text-left"
-                        style={{ backgroundColor: DENDEN_COLOR, border: "0.5px solid rgba(255,255,255,.95)" }}
-                      >
-                        <span
-                          className="w-full overflow-hidden whitespace-nowrap text-[11.5px] font-medium leading-[1.15] text-white"
-                          style={{ textShadow: TEXT_SHADOW }}
-                        >
+                      {/* 色なし・名前だけ（白地＋枠線＋黒文字） */}
+                      <div className="absolute inset-0 flex items-start justify-start overflow-hidden rounded-[4px] border border-slate-300 bg-white px-1 py-0.5 text-left">
+                        <span className="w-full overflow-hidden whitespace-nowrap text-[11.5px] font-semibold leading-[1.15] text-slate-800">
                           {appt.patient_name || "（未登録）"}
                         </span>
                       </div>
