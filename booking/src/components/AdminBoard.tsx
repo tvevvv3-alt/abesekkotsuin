@@ -32,7 +32,7 @@ const GRID_STEP = 30; // 目盛り・スナップ（分）
 const normName = (s: string | null | undefined) => (s || "").replace(/[\s　]/g, "").trim();
 
 // 列コンテキスト：担当者列 or メニュー列（体幹/川西/ハイチャージ）
-type ColCtx = { staffId?: string; serviceId?: string; canClose: boolean };
+type ColCtx = { staffId?: string; serviceId?: string; canClose: boolean; noOpening?: boolean };
 const ctxKey = (c: ColCtx) => c.staffId ?? `svc:${c.serviceId}`;
 
 // 重なる予約を横に並べる（lane=何列目 / cols=同時最大列数）
@@ -517,6 +517,14 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
     [services]
   );
   const dendenServiceIds = useMemo(() => new Set(dendenServices.map((s) => s.id)), [dendenServices]);
+  // 予約追加の初期メニュー＝公開中で最短（＝20分）の全身通電メニュー
+  const dendenDefaultId = useMemo(() => {
+    const pub = dendenServices.filter((s) => s.published);
+    const pool = pub.length ? pub : dendenServices;
+    const withDur = pool.map((s) => ({ id: s.id, d: s.steps.reduce((x, st) => x + st.duration_min, 0) }));
+    withDur.sort((a, b) => a.d - b.d);
+    return withDur[0]?.id ?? undefined;
+  }, [dendenServices]);
   // 全身通電機の同時利用枠（見出し用）
   const dendenCap = useMemo(
     () => equipment.find((e) => e.name === "全身通電")?.capacity ?? null,
@@ -1097,7 +1105,9 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
 
 
             {/* 全身通電 専用列（担当なし・機器のみ。重なりは横に分割＝同時利用が分かる） */}
-            {dendenServices.length > 0 && (
+            {dendenServices.length > 0 && (() => {
+              const dCtx: ColCtx = { serviceId: dendenDefaultId, canClose: false, noOpening: true };
+              return (
               <Column
                 key="denden"
                 header="全身通電"
@@ -1109,6 +1119,11 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
                 ticks={ticks}
                 offRanges={[]}
                 closureBands={[]}
+                band={bandFor(dCtx)}
+                onPointerDownTrack={(e) => beginDrag(dCtx, e)}
+                onPointerMoveTrack={moveDrag}
+                onPointerUpTrack={endDrag}
+                onPointerCancelTrack={cancelDrag}
               >
                 {dendenCards().map(({ appt, s, e, lane, cols }) => {
                   const topSnap = snap(s);
@@ -1148,7 +1163,8 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
                   );
                 })}
               </Column>
-            )}
+              );
+            })()}
 
             {/* 川西整体院 専用列（予約管理用） */}
             {kawanishiService && (() => {
@@ -1278,7 +1294,7 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
                 休診を解除
               </button>
             )}
-            {(pop.ctx.staffId || pop.ctx.serviceId) &&
+            {(pop.ctx.staffId || pop.ctx.serviceId) && !pop.ctx.noOpening &&
               (() => {
                 const sid = pop.ctx.staffId;
                 const svc = pop.ctx.serviceId;
