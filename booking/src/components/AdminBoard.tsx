@@ -72,7 +72,7 @@ interface ApptWithSteps extends Appointment {
 
 const KAWANISHI_COLOR = "#3F51B5"; // 川西整体院＝阿部の青（カレンダーに合わせる）
 const CLASS_COLOR = "#EF6C00"; // 体幹教室＝オレンジ
-const DENDEN_COLOR = "#8A2846"; // 全身通電＝ワインレッド（他の担当色と被らない）
+const DENDEN_COLOR = "#A61E3C"; // 全身通電＝赤みの強いワインレッド（他の担当色と被らない）
 // 白文字用の黒縁取り（ぼかし0＝Windowsでもにじまずシャキッと）。どの色の帯でも白字が読める。
 const TEXT_SHADOW =
   "1px 1px 0 rgba(0,0,0,.55), -1px 1px 0 rgba(0,0,0,.4), 1px -1px 0 rgba(0,0,0,.4), -1px -1px 0 rgba(0,0,0,.4)";
