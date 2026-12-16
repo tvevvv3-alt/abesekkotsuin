@@ -72,6 +72,7 @@ interface ApptWithSteps extends Appointment {
 
 const KAWANISHI_COLOR = "#3F51B5"; // 川西整体院＝阿部の青（カレンダーに合わせる）
 const CLASS_COLOR = "#EF6C00"; // 体幹教室＝オレンジ
+const DENDEN_COLOR = "#0E7490"; // 全身通電＝ティール（他の担当色と被らない）
 // 白文字用の黒縁取り（ぼかし0＝Windowsでもにじまずシャキッと）。どの色の帯でも白字が読める。
 const TEXT_SHADOW =
   "1px 1px 0 rgba(0,0,0,.55), -1px 1px 0 rgba(0,0,0,.4), 1px -1px 0 rgba(0,0,0,.4), -1px -1px 0 rgba(0,0,0,.4)";
@@ -503,6 +504,24 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
     () => services.filter((s) => s.capacity > 1),
     [services]
   );
+  // 全身通電（担当を使わない工程だけ＝機器のみ・定員1）→ 専用列にまとめる
+  const dendenServices = useMemo(
+    () =>
+      services.filter(
+        (s) =>
+          (s.capacity ?? 1) === 1 &&
+          s.category !== "川西整体院" &&
+          (s.steps?.length ?? 0) > 0 &&
+          !s.steps.some((x) => x.uses_staff)
+      ),
+    [services]
+  );
+  const dendenServiceIds = useMemo(() => new Set(dendenServices.map((s) => s.id)), [dendenServices]);
+  // 全身通電機の同時利用枠（見出し用）
+  const dendenCap = useMemo(
+    () => equipment.find((e) => e.name === "全身通電")?.capacity ?? null,
+    [equipment]
+  );
   // パーソナル回数券メニュー（名前の前にPマーク）
   const personalIds = useMemo(
     () => new Set(services.filter((s) => (s as unknown as { personal?: boolean }).personal).map((s) => s.id)),
@@ -513,9 +532,10 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
   const excludeFromStaff = useMemo(() => {
     const set = new Set<string>();
     classServices.forEach((c) => set.add(c.id));
+    dendenServiceIds.forEach((id) => set.add(id));
     if (kawanishiService) set.add(kawanishiService.id);
     return set;
-  }, [classServices, kawanishiService]);
+  }, [classServices, dendenServiceIds, kawanishiService]);
 
   // 担当者列のカード（通常予約＋阿部列には川西を茶色で追加）→ 重なりはレーン分割
   function columnCards(st: Staff) {
@@ -547,6 +567,13 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
     if (!kawanishiService) return [];
     const cards = appts
       .filter((a) => a.service_id === kawanishiService.id)
+      .map((a) => ({ appt: a, s: a.start_min, e: a.end_min }));
+    return layoutLanes(cards);
+  }
+  // 全身通電：専用列に単色カードで表示（重なりはレーン分割＝機器の同時利用がひと目で分かる）
+  function dendenCards() {
+    const cards = appts
+      .filter((a) => dendenServiceIds.has(a.service_id ?? ""))
       .map((a) => ({ appt: a, s: a.start_min, e: a.end_min }));
     return layoutLanes(cards);
   }
@@ -1068,6 +1095,60 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
               );
             })}
 
+
+            {/* 全身通電 専用列（担当なし・機器のみ。重なりは横に分割＝同時利用が分かる） */}
+            {dendenServices.length > 0 && (
+              <Column
+                key="denden"
+                header="全身通電"
+                subHeader={dendenCap ? `同時${dendenCap}名` : undefined}
+                headerColor={DENDEN_COLOR}
+                nowY={nowYVal}
+                height={height}
+                yFor={yFor}
+                ticks={ticks}
+                offRanges={[]}
+                closureBands={[]}
+              >
+                {dendenCards().map(({ appt, s, e, lane, cols }) => {
+                  const topSnap = snap(s);
+                  const botSnap = Math.max(snap(e), topSnap + GRID_STEP);
+                  const cardTop = yFor(topSnap);
+                  const w = 100 / cols;
+                  return (
+                    <button
+                      key={`${appt.id}-${lane}`}
+                      onClick={() => setModal({ mode: "edit", appt })}
+                      className="absolute z-20"
+                      style={{
+                        top: cardTop,
+                        height: yFor(botSnap) - cardTop - 2,
+                        left: `${lane * w}%`,
+                        width: `${w}%`,
+                        background: "transparent",
+                        opacity: appt.status === "done" ? 0.5 : undefined,
+                      }}
+                      title={`${minToLabel(appt.start_min)} ${appt.patient_name ?? ""}`}
+                    >
+                      {appt.status === "done" && (
+                        <span className="absolute right-0.5 top-0.5 z-30 rounded bg-white/90 px-1 text-[9px] font-bold text-slate-600">済</span>
+                      )}
+                      <div
+                        className="absolute inset-0 flex items-start justify-start overflow-hidden rounded-[4px] px-1 py-0.5 text-left"
+                        style={{ backgroundColor: DENDEN_COLOR, border: "0.5px solid rgba(255,255,255,.95)" }}
+                      >
+                        <span
+                          className="w-full overflow-hidden whitespace-nowrap text-[11.5px] font-medium leading-[1.15] text-white"
+                          style={{ textShadow: TEXT_SHADOW }}
+                        >
+                          {appt.patient_name || "（未登録）"}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </Column>
+            )}
 
             {/* 川西整体院 専用列（予約管理用） */}
             {kawanishiService && (() => {
