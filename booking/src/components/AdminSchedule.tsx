@@ -71,7 +71,8 @@ export default function AdminSchedule() {
 
         <Link
           href="/admin/sales"
-          className="ml-auto flex h-7 shrink-0 items-center gap-1 rounded-md bg-emerald-600 px-2.5 text-[11px] font-bold text-white active:bg-emerald-700"
+          style={{ backgroundColor: "#c9a24b" }}
+          className="ml-auto flex h-7 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-bold text-white active:opacity-90"
         >
           💰 個別売上
         </Link>
