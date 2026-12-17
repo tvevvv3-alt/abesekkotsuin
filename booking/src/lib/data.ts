@@ -110,6 +110,7 @@ export async function loadSettings(sb: SupabaseClient): Promise<Settings> {
     slot_unit: 30,
     same_day_ok: true,
     last_accept_min: null,
+    ah_last_end_min: 1320, // 時間外は既定22:00まで（終了がこれを超える枠は出さない）
     cancel_deadline_hours: 0,
     change_deadline_hours: 0,
     autofill: true,

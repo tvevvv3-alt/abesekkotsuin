@@ -44,6 +44,7 @@ export default function SettingsAdmin() {
       slot_unit: s.slot_unit,
       same_day_ok: s.same_day_ok,
       last_accept_min: s.last_accept_min,
+      ah_last_end_min: s.ah_last_end_min,
       cancel_deadline_hours: s.cancel_deadline_hours,
       change_deadline_hours: s.change_deadline_hours,
       autofill: s.autofill,
@@ -288,6 +289,26 @@ export default function SettingsAdmin() {
               クリア（営業終了まで）
             </button>
           </div>
+        </Row>
+
+        <Row label="時間外予約の受付終了時刻">
+          <div className="flex items-center gap-2">
+            <input
+              type="time"
+              step={300}
+              value={s.ah_last_end_min != null ? minToLabel(s.ah_last_end_min) : ""}
+              onChange={(e) =>
+                up({ ah_last_end_min: e.target.value ? labelToMin(e.target.value) : null })
+              }
+              className="rounded-md border px-2 py-1.5 text-sm"
+            />
+            <button onClick={() => up({ ah_last_end_min: null })} className="text-xs text-slate-500">
+              クリア（制限なし）
+            </button>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400">
+            終了がこの時刻を超える時間外枠は患者に出しません（例 22:00。施術30分＋全身通電など長いメニューの22時超えを防止）。超えた枠を受けたい時はボードの「予約可」で開放してください。
+          </p>
         </Row>
 
         <Row label="キャンセル受付期限">

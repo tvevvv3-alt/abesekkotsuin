@@ -43,6 +43,7 @@ interface Props {
   slotUnit?: number; // 表示単位 15/30
   sameDayOk?: boolean; // 当日予約可否
   lastAcceptMin?: number | null; // 最終受付時刻
+  ahLastEndMin?: number | null; // 時間外：終了がこの時刻を超える枠は出さない（予約可で開放された枠は例外）
   windows?: BookingWindow[]; // 月別公開設定
   maxMonth?: string | null; // これより後の月(YYYY-MM)は非表示（未解放の月を隠す）
   roomBusyByDate?: Record<string, { s: number; e: number }[]>; // 日付→部屋使用中区間（部屋排他）
@@ -82,6 +83,7 @@ export default function WeekCalendar({
   slotUnit = 30,
   sameDayOk = true,
   lastAcceptMin = null,
+  ahLastEndMin = null,
   windows = [],
   maxMonth = null,
   roomBusyByDate = {},
@@ -188,6 +190,19 @@ export default function WeekCalendar({
         ahBlockers.some(
           (c) => c.start_min === null || ((c.start_min as number) <= t && (c.end_min ?? 0) >= t)
         );
+      // 時間外：受付終了時刻を超える（終了がahLastEndMin超）枠は出さない。
+      // ただし管理が「予約可」で開放した枠（openings）は例外で受け付ける。
+      const ahDur = serviceSteps.reduce((sum, s) => sum + s.duration_min, 0);
+      const ahOpened = (t: number) =>
+        openings.some(
+          (o) =>
+            (o.staff_id === staffId || o.service_id === serviceId) &&
+            o.date === dateStr &&
+            o.start_min <= t &&
+            o.end_min >= t + ahDur
+        );
+      const ahCapped = (t: number) =>
+        ahLastEndMin != null && t + ahDur > ahLastEndMin && !ahOpened(t);
 
       // 時間外予約：順次解放。最も早い「予約可能な枠」だけ◯、あとは✕。
       // 休診枠は checkAvailability が不可を返すので✕のまま（＝スキップして次が開く）。
@@ -208,6 +223,7 @@ export default function WeekCalendar({
         for (const t of rows) {
           if (isToday && t <= nowMin) continue;
           if (ahClosedAt(t)) continue; // 休診の枠は飛ばす（終了時刻ちょうどの枠も含む）
+          if (ahCapped(t)) continue; // 受付終了時刻を超える枠は出さない（予約可で開放されていなければ）
           if (checkAvailability(serviceSteps, staffId, t, ahCtx, undefined, true).ok) {
             activeAh = t;
             break;
@@ -290,6 +306,8 @@ export default function WeekCalendar({
         if (afterHours) {
           // 休診にかかる枠は予約不可（終了時刻ちょうどに始まる枠も含めて締める）
           if (!openingOnly && ahClosedAt(t)) return { kind: "off" };
+          // 受付終了時刻を超える枠は出さない（予約可で開放されていなければ）
+          if (!openingOnly && ahCapped(t)) return { kind: "off" };
           // 川西院：解放枠(openings)がある日・時間だけ予約可。基本は休診(・)。
           if (openingOnly) {
             const dur = serviceSteps.reduce((sum, s) => sum + s.duration_min, 0);
@@ -342,6 +360,7 @@ export default function WeekCalendar({
     windowByMonth,
     sameDayOk,
     lastAcceptMin,
+    ahLastEndMin,
     excludeApptId,
     roomBusyByDate,
   ]);

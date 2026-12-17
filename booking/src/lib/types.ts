@@ -191,6 +191,7 @@ export interface Settings {
   slot_unit: number; // 15 / 30
   same_day_ok: boolean;
   last_accept_min: number | null;
+  ah_last_end_min: number | null; // 時間外予約：終了がこの時刻を超える枠は出さない（null=制限なし）
   cancel_deadline_hours: number;
   change_deadline_hours: number;
   autofill: boolean;

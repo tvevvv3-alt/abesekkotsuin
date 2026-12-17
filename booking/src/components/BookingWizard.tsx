@@ -1521,6 +1521,7 @@ export default function BookingWizard() {
               slotUnit={settings?.slot_unit ?? 30}
               sameDayOk={settings?.same_day_ok ?? true}
               lastAcceptMin={settings?.last_accept_min ?? null}
+              ahLastEndMin={settings?.ah_last_end_min ?? null}
               windows={windows}
               maxMonth={lastReleasedMonth}
               roomBusyByDate={roomBusyByDate}
@@ -1581,6 +1582,7 @@ export default function BookingWizard() {
                     slotUnit={settings?.slot_unit ?? 30}
                     sameDayOk={settings?.same_day_ok ?? true}
                     lastAcceptMin={null}
+                    ahLastEndMin={settings?.ah_last_end_min ?? null}
                     windows={windows}
                     maxMonth={lastReleasedMonth}
                     roomBusyByDate={roomBusyByDate}
