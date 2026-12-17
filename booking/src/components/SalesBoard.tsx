@@ -23,8 +23,14 @@ const HIST_2026_STAFF: Record<string, { hoken: number[]; jihi: number[] }> = {
 };
 const HIST_2026_KAWA = [96000, 94000, 139500, 143000, 116050, 99500, 66050];
 const HIST_2026_BUSSALES = [219350, 136850, 135158, 247330, 353415, 422780, 189612];
-// 1〜7月（システム移行前）の物販利益。原価が取れないため実績を手入力で補完（0=未入力）。
-const HIST_2026_BUSPROFIT = [0, 0, 0, 0, 0, 0, 45347];
+// 1〜7月（システム移行前）の物販利益を担当別に手入力で補完（原価が取れないため）。7月の実績。
+const HIST_2026_BUS_STAFF: Record<string, number[]> = {
+  阿部: [0, 0, 0, 0, 0, 0, 27958],
+  澁谷: [0, 0, 0, 0, 0, 0, 15459],
+  渋谷: [0, 0, 0, 0, 0, 0, 15459],
+  萩原: [0, 0, 0, 0, 0, 0, 0],
+  林: [0, 0, 0, 0, 0, 0, 1930],
+};
 // 2026年 1〜7月の体幹教室売上（従来は林の自費に含めて記録されていた分を独立計上）
 const HIST_2026_TAIKAN = [37500, 43450, 142200, 176700, 158200, 162600, 205850];
 
@@ -1268,16 +1274,17 @@ export default function SalesBoard() {
     if (year === "2026") {
       rows.forEach((r) => {
         const h = HIST_2026_STAFF[r.name.trim()];
+        const b = HIST_2026_BUS_STAFF[r.name.trim()];
         for (let m = 0; m < 7; m++) {
           r.hoken[m] = h ? h.hoken[m] : 0;
           r.jihi[m] = h ? h.jihi[m] : 0;
-          r.bus[m] = 0; // 旧月の物販利益は原価不明のため0
+          r.bus[m] = b ? b[m] : 0; // 移行前月の物販利益（担当別・手入力の実績）
         }
       });
       for (let m = 0; m < 7; m++) {
         kawaM[m] = HIST_2026_KAWA[m];
         taikanM[m] = HIST_2026_TAIKAN[m]; // 1〜7月：旧・林自費に含めていた体幹分を体幹教室へ
-        busM[m] = HIST_2026_BUSPROFIT[m]; // 移行前月の物販利益（手入力の実績）
+        busM[m] = 0; // 担当なし物販は旧月は0（物販利益は担当別に r.bus へ計上）
         busSales[m] = HIST_2026_BUSSALES[m];
       }
     }
