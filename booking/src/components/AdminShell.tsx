@@ -47,8 +47,8 @@ const DEFAULT_NAV: NavItem[] = [
 const navId = (n: NavItem) => n.href ?? "grp:" + n.label;
 const NAV_ORDER_KEY = "admin_nav_order_v2";
 
-// 無操作で自動ログアウトするまでの時間（3時間）
-const INACTIVITY_MS = 3 * 60 * 60 * 1000;
+// 無操作で自動ログアウトするまでの時間（5時間）
+const INACTIVITY_MS = 5 * 60 * 60 * 1000;
 const INACTIVITY_KEY = "admin_last_active";
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
@@ -79,7 +79,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     router.refresh();
   }
 
-  // 一定時間（3時間）操作が無ければ自動ログアウト＝次回は暗証番号が必要。
+  // 一定時間（5時間）操作が無ければ自動ログアウト＝次回は暗証番号が必要。
   useEffect(() => {
     const readLast = () => {
       try { return parseInt(localStorage.getItem(INACTIVITY_KEY) || "0", 10) || 0; } catch { return 0; }
