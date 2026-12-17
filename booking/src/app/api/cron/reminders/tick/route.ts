@@ -6,6 +6,7 @@ import {
   DEFAULT_MORNING_TEXT,
   pushText,
   renderMessage,
+  withNameLine,
   type ApptRow,
 } from "@/lib/line";
 
@@ -76,7 +77,7 @@ export async function GET(req: NextRequest) {
   for (const job of jobs) {
     const { data: appts } = await admin
       .from("appointments")
-      .select("id, service_id, staff_id, date, start_min, service_name, note, line_user_id")
+      .select("id, service_id, staff_id, date, start_min, service_name, note, patient_name, line_user_id")
       .eq("date", job.date)
       .eq("status", "booked")
       .not("line_user_id", "is", null)
@@ -85,7 +86,7 @@ export async function GET(req: NextRequest) {
     let failed = 0;
     for (const a of appts ?? []) {
       const info = await buildApptInfo(admin, a as ApptRow, clinics);
-      const r = await pushText(a.line_user_id as string, renderMessage(job.tpl, info));
+      const r = await pushText(a.line_user_id as string, renderMessage(withNameLine(job.tpl), info));
       if (r.ok) {
         sent++;
         await admin.from("appointments").update({ [job.col]: new Date().toISOString() }).eq("id", a.id);
