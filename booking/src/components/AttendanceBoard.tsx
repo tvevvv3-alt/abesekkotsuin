@@ -150,7 +150,7 @@ export default function AttendanceBoard() {
       </div>
 
       {/* 個人 / まとめ 切替 */}
-      <div className="mb-3 inline-flex rounded-md border border-slate-300 bg-white p-0.5 text-xs font-bold">
+      <div className="mb-1.5 inline-flex rounded-md border border-slate-300 bg-white p-0.5 text-xs font-bold">
         <button onClick={() => setSummary(false)} className={`rounded px-3 py-1 ${!summary ? "bg-teal-600 text-white" : "text-slate-500"}`}>個人</button>
         <button onClick={() => setSummary(true)} className={`rounded px-3 py-1 ${summary ? "bg-teal-600 text-white" : "text-slate-500"}`}>まとめ</button>
       </div>
@@ -188,30 +188,30 @@ export default function AttendanceBoard() {
       ) : (
       <>
       {/* スタッフ選択 */}
-      <div className="mb-3 flex flex-wrap gap-1.5">
+      <div className="mb-1.5 flex flex-wrap gap-1">
         {staff.map((s) => (
-          <button key={s.id} onClick={() => setStaffId(s.id)} className={`rounded-full px-3 py-1 text-xs font-bold ${staffId === s.id ? "bg-teal-600 text-white" : "bg-slate-100 text-slate-500"}`}>{s.display_name || s.name}</button>
+          <button key={s.id} onClick={() => setStaffId(s.id)} className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${staffId === s.id ? "bg-teal-600 text-white" : "bg-slate-100 text-slate-500"}`}>{s.display_name || s.name}</button>
         ))}
       </div>
 
       {/* 月サマリ（薄め・1行） */}
-      <div className="mb-2 flex items-center gap-4 rounded-lg border bg-white px-3 py-1.5 text-sm">
-        <span className="text-slate-600">出勤 <b className="text-base text-slate-800">{workDays}</b>日</span>
-        <span className="border-l pl-4 text-slate-600">実働 <b className="text-base text-slate-800">{Math.floor(totalMin / 60)}時間{String(totalMin % 60).padStart(2, "0")}分</b></span>
+      <div className="mb-1.5 flex items-center gap-4 rounded-lg border bg-white px-3 py-1 text-[13px]">
+        <span className="text-slate-600">出勤 <b className="text-slate-800">{workDays}</b>日</span>
+        <span className="border-l pl-4 text-slate-600">実働 <b className="text-slate-800">{Math.floor(totalMin / 60)}時間{String(totalMin % 60).padStart(2, "0")}分</b></span>
       </div>
 
       {loading ? (
         <div className="flex h-40 items-center justify-center text-sm text-slate-400">読み込み中…</div>
       ) : (
         <div className="overflow-hidden rounded-xl border bg-white">
-          <table className="w-full text-[12px]">
-            <thead className="bg-slate-50 text-[10px] text-slate-500">
+          <table className="w-full text-[11px] leading-none">
+            <thead className="bg-slate-50 text-[9px] text-slate-500">
               <tr>
                 <th className="px-2 py-1 text-left font-bold">日付</th>
-                <th className="px-1 py-1 text-center font-bold">出勤</th>
-                <th className="px-1 py-1 text-center font-bold">退勤</th>
-                <th className="px-1 py-1 text-center font-bold">休憩</th>
-                <th className="px-1 py-1 text-center font-bold">実働</th>
+                <th className="px-0.5 py-1 text-center font-bold">出勤</th>
+                <th className="px-0.5 py-1 text-center font-bold">退勤</th>
+                <th className="px-0.5 py-1 text-center font-bold">休憩</th>
+                <th className="px-0.5 py-1 text-center font-bold">実働</th>
                 <th className="px-1 py-1"></th>
               </tr>
             </thead>
@@ -222,12 +222,12 @@ export default function AttendanceBoard() {
                 const w = workedMin(c);
                 return (
                   <tr key={d} className={wd === 0 ? "bg-rose-50/40" : wd === 6 ? "bg-blue-50/40" : ""}>
-                    <td className="px-2 py-[3px] font-bold text-slate-600">{Number(d.slice(8))}<span className={`ml-0.5 text-[10px] ${wd === 0 ? "text-rose-500" : wd === 6 ? "text-blue-500" : "text-slate-400"}`}>{WEEKDAY_LABELS[wd]}</span></td>
-                    <td className="px-1 py-[3px] text-center tabular-nums text-slate-700">{fmtTime(c?.clock_in ?? null) || "—"}</td>
-                    <td className="px-1 py-[3px] text-center tabular-nums text-slate-700">{fmtTime(c?.clock_out ?? null) || "—"}</td>
-                    <td className="px-1 py-[3px] text-center tabular-nums text-slate-500">{c?.break_min ? `${c.break_min}分` : "—"}</td>
-                    <td className="px-1 py-[3px] text-center tabular-nums font-bold text-slate-800">{hm(w)}</td>
-                    <td className="px-1 py-[3px] text-center"><button onClick={() => openEdit(d)} className="rounded border border-slate-200 px-1 text-[10px] font-bold text-slate-400 active:bg-slate-100">修正</button></td>
+                    <td className="px-2 py-0.5 font-bold text-slate-600">{Number(d.slice(8))}<span className={`ml-0.5 text-[9px] ${wd === 0 ? "text-rose-500" : wd === 6 ? "text-blue-500" : "text-slate-400"}`}>{WEEKDAY_LABELS[wd]}</span></td>
+                    <td className="px-0.5 py-0.5 text-center tabular-nums text-slate-700">{fmtTime(c?.clock_in ?? null) || "—"}</td>
+                    <td className="px-0.5 py-0.5 text-center tabular-nums text-slate-700">{fmtTime(c?.clock_out ?? null) || "—"}</td>
+                    <td className="px-0.5 py-0.5 text-center tabular-nums text-slate-500">{c?.break_min ? `${c.break_min}分` : "—"}</td>
+                    <td className="px-0.5 py-0.5 text-center tabular-nums font-bold text-slate-800">{hm(w)}</td>
+                    <td className="px-1 py-0.5 text-right"><button onClick={() => openEdit(d)} className="text-[10px] font-bold text-blue-500 active:opacity-60">修正</button></td>
                   </tr>
                 );
               })}
@@ -236,7 +236,7 @@ export default function AttendanceBoard() {
         </div>
       )}
 
-      <p className="mt-2 text-[11px] text-slate-400">20日締め（前月21日〜当月20日）。実働＝退勤−出勤−休憩。修正は各行から。</p>
+      <p className="mt-1.5 text-[10px] text-slate-400">20日締め（前月21日〜当月20日）。実働＝退勤−出勤−休憩。</p>
       </>
       )}
 
