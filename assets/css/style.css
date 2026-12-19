@@ -1721,12 +1721,20 @@ p { margin: 0; }
   justify-content: flex-start;
   background: var(--grad-deep);
   padding-block-start: calc(env(safe-area-inset-top) + 52px);
+  /* 回転（横→縦）後に iOS Safari でフレックスが縮み、ヒーローだけ半分幅に
+     なる不具合への対策。幅を明示して縮小・shrink-to-fit を防ぐ。 */
+  width: 100%;
+  max-width: 100%;
+  min-width: 100%;
 }
 .hero__scroll { display: none; }
-.hero__media { position: relative; inset: auto; width: 100%; z-index: 0; }
+.hero__media { position: relative; inset: auto; width: 100%; max-width: 100%; z-index: 0; }
 .hero__media img {
   position: relative;
-  width: 100%; height: auto;
+  width: 100%; height: auto; max-width: 100%;
+  /* 画像の縦横比を明示し、回転後にSafariが寸法を再計算できずレイアウトが
+     崩れるのを防ぐ（hero.jpg = 963×729）。 */
+  aspect-ratio: 963 / 729;
   object-fit: contain;
   transform: none; animation: none;
 }
