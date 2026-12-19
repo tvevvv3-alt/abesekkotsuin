@@ -334,6 +334,11 @@ export default function CalendarView({
     () => services.find((s) => s.category === "川西整体院")?.id ?? null,
     [services]
   );
+  // 川西整体院カテゴリーの全メニュー（複数可）
+  const kawanishiIds = useMemo(
+    () => new Set(services.filter((s) => s.category === "川西整体院").map((s) => s.id)),
+    [services]
+  );
   const abeColor = useMemo(
     () => staff.find((s) => s.name.includes("阿部"))?.color ?? "#2563eb",
     [staff]
@@ -365,7 +370,7 @@ export default function CalendarView({
     [services]
   );
   const colorFor = (a: ApptWithSteps) =>
-    a.service_id === kawanishiId
+    kawanishiIds.has(a.service_id ?? "")
       ? abeColor
       : classIds.has(a.service_id ?? "")
       ? CLASS_COLOR

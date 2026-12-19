@@ -498,6 +498,11 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
     () => services.find((s) => s.category === "川西整体院") || null,
     [services]
   );
+  // 川西整体院カテゴリーの全メニュー（複数可）を1つの川西列にまとめる
+  const kawaServiceIds = useMemo(
+    () => new Set(services.filter((s) => s.category === "川西整体院").map((s) => s.id)),
+    [services]
+  );
 
   // 定員制クラス（体幹教室）：同時刻でグループ化して人数を表示
   const classServices = useMemo(
@@ -541,9 +546,9 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
     const set = new Set<string>();
     classServices.forEach((c) => set.add(c.id));
     dendenServiceIds.forEach((id) => set.add(id));
-    if (kawanishiService) set.add(kawanishiService.id);
+    kawaServiceIds.forEach((id) => set.add(id));
     return set;
-  }, [classServices, dendenServiceIds, kawanishiService]);
+  }, [classServices, dendenServiceIds, kawaServiceIds]);
 
   // 担当者列のカード（通常予約＋阿部列には川西を茶色で追加）→ 重なりはレーン分割
   function columnCards(st: Staff) {
@@ -574,7 +579,7 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
   function kawanishiCards() {
     if (!kawanishiService) return [];
     const cards = appts
-      .filter((a) => a.service_id === kawanishiService.id)
+      .filter((a) => kawaServiceIds.has(a.service_id ?? ""))
       .map((a) => ({ appt: a, s: a.start_min, e: a.end_min }));
     return layoutLanes(cards);
   }
