@@ -185,6 +185,9 @@ export default function AdminBookingModal({
           // 個別売上（sales）側の氏名も揃える＝予約名と売上名の食い違いを防ぐ
           await supabase.from("sales").update({ patient_name: name.trim() }).eq("appointment_id", appt.id);
         }
+        // メモを明示的に上書き（reschedule は coalesce で古いメモを残すため、
+        //  保護者オプションを外した＝マークのみのメモが null になるケースで消えない問題を防ぐ）。
+        await supabase.from("appointments").update({ note: finalNote }).eq("id", appt.id);
         // 保護者・全身通電オプションの機器枠(全身通電)をこの予約に反映（reschedule は工程を作り直すため毎回入れ直す）
         await syncParentTsudenStep(appt.id, parentTsuden, theDate, startMin, service.id);
       }
