@@ -243,6 +243,8 @@ export default function ServicesAdmin() {
         recommended: rec,
         capacity: Math.max(1, capacity),
         category,
+        // 川西整体院は「解放日だけ営業」(opening_only)。勤務時間ではなく管理で開けた日のみ受付。
+        opening_only: category === "川西整体院",
         published,
         new_booking: newBooking,
         personal,
@@ -389,7 +391,7 @@ export default function ServicesAdmin() {
           <div
             key={s.id}
             ref={(el) => { rowRefs.current[s.id] = el; }}
-            className={`rounded-xl border bg-white p-3 ${s.published ? "" : "opacity-50"} ${dragId && dragId !== s.id && drop?.id === s.id ? (drop.after ? "shadow-[inset_0_-3px_0_0_#3b82f6]" : "shadow-[inset_0_3px_0_0_#3b82f6]") : ""}`}
+            className={`rounded-xl border p-3 ${s.category === "川西整体院" ? "border-l-4 border-l-emerald-500 bg-emerald-50/50" : "bg-white"} ${s.published ? "" : "opacity-50"} ${dragId && dragId !== s.id && drop?.id === s.id ? (drop.after ? "shadow-[inset_0_-3px_0_0_#3b82f6]" : "shadow-[inset_0_3px_0_0_#3b82f6]") : ""}`}
             style={dragId === s.id ? { transform: `translateY(${dragDy}px)`, position: "relative", zIndex: 30, background: "#fff", boxShadow: "0 12px 28px rgba(0,0,0,.18)" } : undefined}
           >
             <div className="flex items-start gap-2">
@@ -406,6 +408,9 @@ export default function ServicesAdmin() {
             <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
               <div>
                 <div className="font-bold text-slate-800">
+                  <span className={`mr-1 rounded px-1.5 py-0.5 align-middle text-[10px] font-bold text-white ${s.category === "川西整体院" ? "bg-emerald-600" : "bg-blue-600"}`}>
+                    {s.category === "川西整体院" ? "川西" : "茨木"}
+                  </span>{" "}
                   {s.name}{" "}
                   {s.recommended && (
                     <span className="rounded-full bg-blue-600 px-2 py-0.5 align-middle text-[10px] font-bold text-white">
