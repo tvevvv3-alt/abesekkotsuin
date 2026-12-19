@@ -522,29 +522,33 @@
     });
   });
 
-  /* ---- iOS Safari: 画面回転（横→縦など）後にヒーローのレイアウトが
-         再計算されず半分の幅などで固まる不具合の対策。
-         回転時にヒーローを一瞬だけ display:none にして強制的に再レイアウトさせる。 ---- */
+  /* ---- iOS Safari: 画面回転（横→縦）後に、レイアウト幅（ビューポート）が
+         横向きのまま残り、ページ全体が縮小表示される不具合の対策。
+         回転時に viewport を一瞬スケール固定して device-width に再フィットさせ、
+         その後もとに戻す（ピンチでの拡大は維持）。 ---- */
   (function () {
-    var hero = document.querySelector(".hero");
-    if (!hero) return;
-    function reflowHero() {
-      var disp = hero.style.display;
-      hero.style.display = "none";
-      void hero.offsetHeight; /* reflow */
-      hero.style.display = disp;
+    var vp = document.querySelector('meta[name="viewport"]');
+    if (!vp) return;
+    var base = vp.getAttribute("content") ||
+      "width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover";
+    var locked = "width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover";
+    var t1, t2;
+    function refit() {
+      /* スケールを1に固定して device-width へ再フィットさせる */
+      vp.setAttribute("content", locked);
+      void document.documentElement.offsetWidth; /* 強制リフロー */
+      window.scrollTo(window.scrollX, window.scrollY);
+      window.clearTimeout(t1); window.clearTimeout(t2);
+      /* Safari が落ち着いてから拡大を再許可（maximum-scale を外す） */
+      t1 = window.setTimeout(function () { vp.setAttribute("content", base); }, 450);
+      t2 = window.setTimeout(function () { vp.setAttribute("content", base); }, 1000);
     }
-    function onRotate() {
-      reflowHero();
-      /* Safari は回転直後にビューポート寸法が確定しないことがあるため、少し遅れても再実行 */
-      window.setTimeout(reflowHero, 250);
-      window.setTimeout(reflowHero, 600);
-    }
-    window.addEventListener("orientationchange", onRotate);
+    window.addEventListener("orientationchange", refit);
     if (window.matchMedia) {
       var mq = window.matchMedia("(orientation: portrait)");
-      if (mq.addEventListener) { mq.addEventListener("change", onRotate); }
-      else if (mq.addListener) { mq.addListener(onRotate); }
+      var onChange = function () { refit(); };
+      if (mq.addEventListener) { mq.addEventListener("change", onChange); }
+      else if (mq.addListener) { mq.addListener(onChange); }
     }
   })();
 })();
