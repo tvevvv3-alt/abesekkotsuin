@@ -36,6 +36,10 @@ export default function AttendanceBoard() {
   const [loading, setLoading] = useState(true);
   const [edit, setEdit] = useState<{ date: string; cin: string; cout: string; brk: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // まとめ表示（全スタッフの月度合計を1画面で）
+  const [summary, setSummary] = useState(false);
+  const [sumRows, setSumRows] = useState<{ id: string; name: string; days: number; min: number }[]>([]);
+  const [sumLoading, setSumLoading] = useState(false);
 
   // 締め期間：前月21日〜締め月20日
   const [cy, cm] = month.split("-").map(Number);
@@ -69,6 +73,27 @@ export default function AttendanceBoard() {
     setLoading(false);
   }, [supabase, staffId, periodStart, periodEndExcl]);
   useEffect(() => { load(); }, [load]);
+
+  // まとめ：全スタッフの当月度合計を集計
+  const loadSummary = useCallback(async () => {
+    setSumLoading(true);
+    const { data } = await supabase.from("time_cards")
+      .select("staff_id, date, clock_in, clock_out, break_min")
+      .gte("date", periodStart).lt("date", periodEndExcl);
+    const byStaff = new Map<string, { days: Set<string>; min: number }>();
+    ((data as TimeCard[]) ?? []).forEach((c) => {
+      const e = byStaff.get(c.staff_id) ?? { days: new Set<string>(), min: 0 };
+      if (c.clock_in) e.days.add(c.date);
+      e.min += workedMin(c);
+      byStaff.set(c.staff_id, e);
+    });
+    setSumRows(staff.map((s) => {
+      const e = byStaff.get(s.id);
+      return { id: s.id, name: s.display_name || s.name, days: e ? e.days.size : 0, min: e ? e.min : 0 };
+    }));
+    setSumLoading(false);
+  }, [supabase, periodStart, periodEndExcl, staff]);
+  useEffect(() => { if (summary) loadSummary(); }, [summary, loadSummary]);
 
   const gotoMonth = (dir: number) => {
     const [y, m] = month.split("-").map(Number);
@@ -124,6 +149,44 @@ export default function AttendanceBoard() {
         </div>
       </div>
 
+      {/* 個人 / まとめ 切替 */}
+      <div className="mb-3 inline-flex rounded-md border border-slate-300 bg-white p-0.5 text-xs font-bold">
+        <button onClick={() => setSummary(false)} className={`rounded px-3 py-1 ${!summary ? "bg-teal-600 text-white" : "text-slate-500"}`}>個人</button>
+        <button onClick={() => setSummary(true)} className={`rounded px-3 py-1 ${summary ? "bg-teal-600 text-white" : "text-slate-500"}`}>まとめ</button>
+      </div>
+
+      {summary ? (
+        /* 全スタッフの月度合計（1画面に収まるコンパクト一覧） */
+        <div className="overflow-hidden rounded-xl border bg-white">
+          <div className="border-b bg-slate-50 px-3 py-2 text-center text-sm font-bold text-slate-700">{periodLabel}（{rangeLabel}）勤怠まとめ</div>
+          {sumLoading ? (
+            <div className="flex h-40 items-center justify-center text-sm text-slate-400">読み込み中…</div>
+          ) : (
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-[11px] text-slate-500">
+                <tr>
+                  <th className="px-3 py-2 text-left font-bold">スタッフ</th>
+                  <th className="px-2 py-2 text-center font-bold">出勤</th>
+                  <th className="px-3 py-2 text-right font-bold">実働合計</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {sumRows.map((r) => (
+                  <tr key={r.id} className={r.days === 0 ? "text-slate-300" : ""}>
+                    <td className="px-3 py-2 font-bold text-slate-700">{r.name}</td>
+                    <td className="px-2 py-2 text-center tabular-nums text-slate-600">{r.days}<span className="ml-0.5 text-[11px] text-slate-400">日</span></td>
+                    <td className="px-3 py-2 text-right tabular-nums font-bold text-slate-800">
+                      {r.min > 0 ? <>{Math.floor(r.min / 60)}<span className="text-[11px] font-normal text-slate-400">:</span>{String(r.min % 60).padStart(2, "0")}</> : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          <p className="px-3 py-2 text-[11px] text-slate-400">20日締め（前月21日〜当月20日）。実働＝退勤−出勤−休憩。詳細・修正は「個人」から。</p>
+        </div>
+      ) : (
+      <>
       {/* スタッフ選択 */}
       <div className="mb-3 flex flex-wrap gap-1.5">
         {staff.map((s) => (
@@ -174,6 +237,8 @@ export default function AttendanceBoard() {
       )}
 
       <p className="mt-3 text-xs text-slate-400">20日締め（前月21日〜当月20日）で集計。実働＝退勤−出勤−休憩。打刻忘れ・修正は各行の「修正」から手入力できます。</p>
+      </>
+      )}
 
       {/* 修正モーダル */}
       {edit && (
