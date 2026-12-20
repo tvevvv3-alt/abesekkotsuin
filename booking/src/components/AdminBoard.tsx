@@ -1179,7 +1179,7 @@ export default function AdminBoard({ date, onShiftDay }: { date: string; onShift
               return (
                 <Column
                   key="kawanishi"
-                  header={kawanishiService.name}
+                  header="川西整体院"
                   headerColor={KAWANISHI_COLOR}
                   nowY={nowYVal}
                   height={height}
