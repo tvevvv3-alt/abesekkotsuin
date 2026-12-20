@@ -130,6 +130,12 @@ export default function WeekCalendar({
   const rows = useMemo(() => {
     // 時間外予約は勤務時間ではなく、固定の夜枠だけを行にする
     if (afterHours) return [...(afterHoursStarts ?? [])].sort((a, b) => a - b);
+    // 解放制(川西など)：勤務時間ではなく解放枠の範囲を15分刻みで（詰めて予約できるよう細かく）
+    if (openingOnly) {
+      const opens = openings.filter((o) => o.service_id === serviceId);
+      if (opens.length === 0) return [];
+      return timeRows(opens.map((o) => ({ start_min: o.start_min, end_min: o.end_min })), 15);
+    }
     // 臨時開放枠(openings)が通常シフトの範囲外（例：9:00に開けた）でも行を出せるよう範囲に含める
     const opens = openings.filter((o) => (isClass ? o.service_id === serviceId : o.staff_id === staffId));
     const combined = [
@@ -137,7 +143,7 @@ export default function WeekCalendar({
       ...opens.map((o) => ({ start_min: o.start_min, end_min: o.end_min })),
     ];
     return timeRows(combined, slotUnit);
-  }, [afterHours, afterHoursStarts, schedules, openings, slotUnit, isClass, serviceId, staffId]);
+  }, [afterHours, afterHoursStarts, openingOnly, schedules, openings, slotUnit, isClass, serviceId, staffId]);
 
   const grid = useMemo(() => {
     const now = new Date();
@@ -235,6 +241,29 @@ export default function WeekCalendar({
         // 過去の日付・過ぎた時間・最終受付超過・未公開などは予約不可
         if (isPastDay || (isToday && t <= nowMin)) return { kind: "off" };
         if (dayBlocked) return { kind: "off" };
+
+        // 解放制(川西など)：解放枠がある日・時間だけ予約可。前後の予約と10分あける（詰めて効率よく）。
+        if (openingOnly) {
+          const dur = serviceSteps.reduce((sum, s) => sum + s.duration_min, 0);
+          const opened = openings.some(
+            (o) => o.service_id === serviceId && o.date === dateStr && o.start_min <= t && o.end_min >= t + dur
+          );
+          if (!opened) return { kind: "off" };
+          const closed = dayClosures.some(
+            (c) =>
+              (c.service_id === serviceId || (c.staff_id === null && c.service_id === null)) &&
+              (c.start_min === null || ((c.start_min as number) < t + dur && (c.end_min ?? 0) > t))
+          );
+          if (closed) return { kind: "off" };
+          // 担当(阿部)の他予約と10分以上あける＝前の予約終わり＋10分から次が取れる
+          const BUF = 10;
+          const busy = dayApptSteps.some(
+            (a) =>
+              a.uses_staff && a.staff_id === staffId && a.appointment_id !== excludeApptId &&
+              a.start_min < t + dur + BUF && a.end_min + BUF > t
+          );
+          return busy ? { kind: "busy" } : { kind: "ok" };
+        }
         // パーソナル：医院の営業時間外は予約不可（after_hours 設定に関係なく必ず締める）
         if (restrictToBusinessHours) {
           const end = t + serviceSteps.reduce((sum, s) => sum + s.duration_min, 0);

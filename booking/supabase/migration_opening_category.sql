@@ -68,12 +68,12 @@ begin
     ) then
       return jsonb_build_object('ok', false, 'reason', '休診');
     end if;
-    -- 重複：同カテゴリーの予約が同時刻にあれば満（＝担当1名の二重予約を防ぐ）
+    -- 重複：同カテゴリーの予約と前後10分あける（＝担当1名の二重予約防止＋入替時間）
     if exists (
       select 1 from appointments ap
       join services sv on sv.id = ap.service_id
       where sv.category = v_category and ap.status = 'booked' and ap.date = p_date
-        and ap.start_min < v_end and ap.end_min > p_start_min
+        and ap.start_min < v_end + 10 and ap.end_min + 10 > p_start_min
         and (p_exclude_appointment_id is null or ap."id" != p_exclude_appointment_id)
     ) then
       return jsonb_build_object('ok', false, 'reason', '満');
