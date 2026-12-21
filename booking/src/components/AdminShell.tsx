@@ -106,20 +106,27 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
       router.replace(`/admin/login${q}`);
       router.refresh();
     };
+    // 入力中(カルテ記入など)は割り込まない。フォーム要素にフォーカスがある間はロックしない。
+    const isEditing = () => {
+      const el = typeof document !== "undefined" ? document.activeElement : null;
+      const tag = el?.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (el as HTMLElement | null)?.isContentEditable === true;
+    };
     const check = () => {
+      if (isEditing()) return; // 記入中は飛ばさない
       if (readUnlock() < lastLockBoundary()) lock();
     };
     check(); // 開いた時点で8時境界を越えていれば即ロック
 
+    // 定期チェックは廃止（記入中に予約一覧へ戻される不具合の原因だったため）。
+    // 判定は「アプリを開いた時」と「タブに戻った時」のみ。これらは入力中には発火しない。
     const onFocus = () => check();
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onFocus);
-    const iv = window.setInterval(check, 60000); // 開いたままでも8時にロック
 
     return () => {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
-      window.clearInterval(iv);
     };
   }, [router]);
 
