@@ -47,9 +47,17 @@ const DEFAULT_NAV: NavItem[] = [
 const navId = (n: NavItem) => n.href ?? "grp:" + n.label;
 const NAV_ORDER_KEY = "admin_nav_order_v2";
 
-// 無操作で自動ログアウトするまでの時間（5時間）
-const INACTIVITY_MS = 5 * 60 * 60 * 1000;
-const INACTIVITY_KEY = "admin_last_active";
+// 暗証番号ロック：毎朝8時にロックし、1日1回だけ暗証番号を要求する。
+const LOCK_HOUR = 8; // この時刻(朝8時)を越えると要再入力
+const UNLOCK_KEY = "admin_unlock_at";
+// 直近のロック境界（＝今日の8:00。まだ8時前なら昨日の8:00）。
+// これより後に暗証番号を入れていれば「今日は解錠済み」。
+function lastLockBoundary(): number {
+  const b = new Date();
+  b.setHours(LOCK_HOUR, 0, 0, 0);
+  if (Date.now() < b.getTime()) b.setDate(b.getDate() - 1);
+  return b.getTime();
+}
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -73,55 +81,35 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   async function logout() {
     const sb = createClient();
-    try { localStorage.removeItem(INACTIVITY_KEY); } catch { /* noop */ }
+    try { localStorage.removeItem(UNLOCK_KEY); } catch { /* noop */ }
     await sb.auth.signOut();
     router.replace("/admin/login");
     router.refresh();
   }
 
-  // 一定時間（5時間）操作が無ければ自動ログアウト＝次回は暗証番号が必要。
+  // 毎朝8時にロック＝1日1回だけ暗証番号。境界を越えていればログイン画面へ戻す
+  // （Supデータのセッションは保持し、ログイン画面側で暗証番号を要求する）。
   useEffect(() => {
-    const readLast = () => {
-      try { return parseInt(localStorage.getItem(INACTIVITY_KEY) || "0", 10) || 0; } catch { return 0; }
+    const readUnlock = () => {
+      try { return parseInt(localStorage.getItem(UNLOCK_KEY) || "0", 10) || 0; } catch { return 0; }
     };
-    const writeNow = () => {
-      try { localStorage.setItem(INACTIVITY_KEY, String(Date.now())); } catch { /* noop */ }
-    };
-    const doLogout = async () => {
-      try { localStorage.removeItem(INACTIVITY_KEY); } catch { /* noop */ }
-      try { await createClient().auth.signOut(); } catch { /* noop */ }
+    const lock = () => {
       router.replace("/admin/login");
       router.refresh();
     };
-
-    // 画面を開いた時点で、前回操作から時間が経ちすぎていればログアウト
-    const last = readLast();
-    if (last && Date.now() - last > INACTIVITY_MS) {
-      doLogout();
-      return;
-    }
-    writeNow();
-
-    let lastWrite = Date.now();
-    const onActivity = () => {
-      const now = Date.now();
-      if (now - lastWrite > 30000) { lastWrite = now; writeNow(); }
-    };
     const check = () => {
-      const l = readLast();
-      if (l && Date.now() - l > INACTIVITY_MS) doLogout();
+      if (readUnlock() < lastLockBoundary()) lock();
     };
+    check(); // 開いた時点で8時境界を越えていれば即ロック
 
-    const events: (keyof WindowEventMap)[] = ["click", "keydown", "touchstart", "scroll"];
-    events.forEach((e) => window.addEventListener(e, onActivity, { passive: true }));
-    window.addEventListener("focus", check);
-    document.addEventListener("visibilitychange", check);
-    const iv = window.setInterval(check, 60000);
+    const onFocus = () => check();
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    const iv = window.setInterval(check, 60000); // 開いたままでも8時にロック
 
     return () => {
-      events.forEach((e) => window.removeEventListener(e, onActivity));
-      window.removeEventListener("focus", check);
-      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
       window.clearInterval(iv);
     };
   }, [router]);

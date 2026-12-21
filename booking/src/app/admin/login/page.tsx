@@ -18,6 +18,23 @@ export default function AdminLoginPage() {
   );
 }
 
+// 暗証番号ロック：毎朝8時にロックし、1日1回だけ暗証番号を要求する。
+const LOCK_HOUR = 8;
+const UNLOCK_KEY = "admin_unlock_at";
+function lastLockBoundary(): number {
+  const b = new Date();
+  b.setHours(LOCK_HOUR, 0, 0, 0);
+  if (Date.now() < b.getTime()) b.setDate(b.getDate() - 1);
+  return b.getTime();
+}
+function unlockedToday(): boolean {
+  try {
+    return (parseInt(localStorage.getItem(UNLOCK_KEY) || "0", 10) || 0) >= lastLockBoundary();
+  } catch {
+    return false;
+  }
+}
+
 function LoginInner() {
   const router = useRouter();
   const search = useSearchParams();
@@ -29,13 +46,14 @@ function LoginInner() {
   const [error, setError] = useState(false);
   const [checking, setChecking] = useState(true); // 既存ログインの確認中
 
-  // すでにログイン済みならそのまま入る
+  // すでにログイン済みで、かつ「今日(朝8時以降)に解錠済み」ならそのまま入る。
+  // 8時の境界を越えている場合はセッションがあっても暗証番号を要求する。
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const { data } = await supabase.auth.getSession();
-        if (data.session) {
+        if (data.session && unlockedToday()) {
           if (!cancelled) {
             router.replace(next.startsWith("/admin") ? next : "/admin");
             router.refresh();
@@ -83,6 +101,8 @@ function LoginInner() {
         setBusy(false);
         return;
       }
+      // 「今日は解錠済み」を記録（次は翌朝8時までは暗証番号なしで入れる）
+      try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch { /* noop */ }
       router.replace(next.startsWith("/admin") ? next : "/admin");
       router.refresh();
     } catch {
