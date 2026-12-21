@@ -143,7 +143,10 @@ export default function WeekCalendar({
     if (afterHours) return [...(afterHoursStarts ?? [])].sort((a, b) => a - b);
     // 解放制(川西など)：勤務時間ではなく解放枠の範囲を60分単位で（毎正時スタート）。担当別。
     if (openingOnly) {
-      const opens = openings.filter((o) => kawaIdSet.has(o.service_id ?? "") && o.staff_id === staffId);
+      // 担当別の川西枠。旧データ(staff_id=null)は後方互換で全員に表示（反映し直すと担当付きに置換）。
+      const opens = openings.filter(
+        (o) => kawaIdSet.has(o.service_id ?? "") && (o.staff_id === staffId || o.staff_id == null)
+      );
       if (opens.length === 0) return [];
       return timeRows(opens.map((o) => ({ start_min: o.start_min, end_min: o.end_min })), 60);
     }
@@ -262,7 +265,7 @@ export default function WeekCalendar({
           // 川西：同カテゴリーの解放枠を共有しつつ、担当別(staff_id)で判定。
           const opened = openings.some(
             (o) =>
-              isKawaOpening(o) && o.staff_id === staffId &&
+              isKawaOpening(o) && (o.staff_id === staffId || o.staff_id == null) &&
               o.date === dateStr && o.start_min <= t && o.end_min >= t + dur
           );
           if (!opened) return { kind: "off" };
@@ -359,7 +362,7 @@ export default function WeekCalendar({
             const dur = serviceSteps.reduce((sum, s) => sum + s.duration_min, 0);
             const opened = openings.some(
               (o) =>
-                isKawaOpening(o) && o.staff_id === staffId &&
+                isKawaOpening(o) && (o.staff_id === staffId || o.staff_id == null) &&
                 o.date === dateStr &&
                 o.start_min <= t &&
                 o.end_min >= t + dur
