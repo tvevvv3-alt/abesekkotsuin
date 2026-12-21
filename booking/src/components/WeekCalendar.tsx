@@ -130,11 +130,11 @@ export default function WeekCalendar({
   const rows = useMemo(() => {
     // 時間外予約は勤務時間ではなく、固定の夜枠だけを行にする
     if (afterHours) return [...(afterHoursStarts ?? [])].sort((a, b) => a - b);
-    // 解放制(川西など)：勤務時間ではなく解放枠の範囲を15分刻みで（詰めて予約できるよう細かく）
+    // 解放制(川西など)：勤務時間ではなく解放枠の範囲を60分単位で（毎正時スタート）
     if (openingOnly) {
       const opens = openings.filter((o) => o.service_id === serviceId);
       if (opens.length === 0) return [];
-      return timeRows(opens.map((o) => ({ start_min: o.start_min, end_min: o.end_min })), 15);
+      return timeRows(opens.map((o) => ({ start_min: o.start_min, end_min: o.end_min })), 60);
     }
     // 臨時開放枠(openings)が通常シフトの範囲外（例：9:00に開けた）でも行を出せるよう範囲に含める
     const opens = openings.filter((o) => (isClass ? o.service_id === serviceId : o.staff_id === staffId));
