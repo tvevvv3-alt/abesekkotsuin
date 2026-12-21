@@ -523,30 +523,53 @@
   });
 
   /* ---- iOS Safari: 画面回転（横→縦）後に、レイアウト幅（ビューポート）が
-         横向きのまま残り、ページ全体が縮小表示される不具合の対策。
-         回転時に viewport を一瞬スケール固定して device-width に再フィットさせ、
-         その後もとに戻す（ピンチでの拡大は維持）。 ---- */
+         横向きのまま残り、ページ全体が横幅のまま／縮小表示される不具合の対策。
+         (1) iOS は maximum-scale を無視するため、viewport の「幅(width)」を一度
+             数値に固定してから device-width に戻し、レイアウト幅を縦向きの実寸へ
+             再計算させる。
+         (2) それでも横はみ出し（scrollWidth が画面幅を大きく超える）が残る場合は、
+             一度だけ自動リロードして確実に正常化する（新規読み込みは常に正常）。 ---- */
   (function () {
     var vp = document.querySelector('meta[name="viewport"]');
     if (!vp) return;
-    var base = vp.getAttribute("content") ||
-      "width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover";
-    var locked = "width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover";
-    var t1, t2;
+    var base = "width=device-width, initial-scale=1.0, minimum-scale=1.0, viewport-fit=cover";
     function refit() {
-      /* スケールを1に固定して device-width へ再フィットさせる */
-      vp.setAttribute("content", locked);
+      var w = Math.min(
+        window.screen && window.screen.width ? window.screen.width : 9999,
+        document.documentElement.clientWidth || window.innerWidth || 9999
+      );
+      if (!w || w < 200) { w = window.innerWidth || 390; }
+      /* いったん幅を数値で固定 → iOS に幅変化を検知させる */
+      vp.setAttribute("content", "width=" + w + ", initial-scale=1.0, minimum-scale=1.0, viewport-fit=cover");
       void document.documentElement.offsetWidth; /* 強制リフロー */
-      window.scrollTo(window.scrollX, window.scrollY);
-      window.clearTimeout(t1); window.clearTimeout(t2);
-      /* Safari が落ち着いてから拡大を再許可（maximum-scale を外す） */
-      t1 = window.setTimeout(function () { vp.setAttribute("content", base); }, 450);
-      t2 = window.setTimeout(function () { vp.setAttribute("content", base); }, 1000);
+      /* 少し後に device-width へ確実に戻す */
+      window.setTimeout(function () { vp.setAttribute("content", base); }, 60);
     }
-    window.addEventListener("orientationchange", refit);
+    function selfHealIfBroken() {
+      /* 縦向きのときだけ対象（横向きでの誤リロードを防ぐ） */
+      if (window.innerHeight <= window.innerWidth) { return; }
+      var sw = document.documentElement.scrollWidth || 0;
+      var iw = window.innerWidth || document.documentElement.clientWidth || 0;
+      /* 画面幅を25%以上超える横はみ出し＝回転バグの状態。新規読み込みは常に
+         正常なので、一度だけリロードして直す（ループ防止に3秒ガード）。 */
+      if (iw > 0 && sw > iw * 1.25) {
+        var now = Date.now(), last = 0;
+        try { last = +(sessionStorage.getItem("abe_rot_reload") || 0); } catch (e) {}
+        if (now - last > 3000) {
+          try { sessionStorage.setItem("abe_rot_reload", String(now)); } catch (e) {}
+          window.location.reload();
+        }
+      }
+    }
+    function onRotate() {
+      window.setTimeout(refit, 250);
+      window.setTimeout(function () { refit(); }, 650);
+      window.setTimeout(selfHealIfBroken, 1100);
+    }
+    window.addEventListener("orientationchange", onRotate);
     if (window.matchMedia) {
       var mq = window.matchMedia("(orientation: portrait)");
-      var onChange = function () { refit(); };
+      var onChange = function () { onRotate(); };
       if (mq.addEventListener) { mq.addEventListener("change", onChange); }
       else if (mq.addListener) { mq.addListener(onChange); }
     }
