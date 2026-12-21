@@ -87,14 +87,23 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
     router.refresh();
   }
 
-  // 毎朝8時にロック＝1日1回だけ暗証番号。境界を越えていればログイン画面へ戻す
-  // （Supデータのセッションは保持し、ログイン画面側で暗証番号を要求する）。
+  // 毎朝8時にロック＝1日1回だけ暗証番号。境界を越えたらサインアウトして
+  // ログイン画面へ（サインアウトしないと middleware がログイン済みを /admin へ
+  // 跳ね返し、暗証番号が出ないまま予約一覧に飛ばされてしまうため）。
+  // 元のページは next で保持し、暗証番号入力後に同じ画面へ戻す。
   useEffect(() => {
     const readUnlock = () => {
       try { return parseInt(localStorage.getItem(UNLOCK_KEY) || "0", 10) || 0; } catch { return 0; }
     };
-    const lock = () => {
-      router.replace("/admin/login");
+    let locking = false;
+    const lock = async () => {
+      if (locking) return;
+      locking = true;
+      try { localStorage.removeItem(UNLOCK_KEY); } catch { /* noop */ }
+      try { await createClient().auth.signOut(); } catch { /* noop */ }
+      const here = typeof window !== "undefined" ? window.location.pathname : "/admin";
+      const q = here && here !== "/admin" ? `?next=${encodeURIComponent(here)}` : "";
+      router.replace(`/admin/login${q}`);
       router.refresh();
     };
     const check = () => {
