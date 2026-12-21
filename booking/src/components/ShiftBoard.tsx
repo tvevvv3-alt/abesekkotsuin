@@ -416,11 +416,19 @@ export default function ShiftBoard() {
         if (dsE > we) op.push({ date: ds, staff_id: staffId, start_min: we, end_min: dsE, source: "shift" }); // 通常より後まで→開放
       }
     });
-    // 川西院：その日に「川西」チェックのシフトが1つでもあれば、川西メニューを開始時刻ごとに解放
-    if (kawa && dayShifts.some((s) => s.clinic === "kawanishi")) {
-      kawa.starts.forEach((cs) => {
-        op.push({ date: ds, staff_id: null, service_id: kawa.id, start_min: cs, end_min: cs + kawa.dur, source: "shift" });
-      });
+    // 川西院：「川西」チェックのシフトごとに、その担当の川西枠を開始時刻ごとに解放（担当別）。
+    // staff_id をその担当にすることで、川西担当でない施術者には川西枠が出ないようにする。
+    if (kawa) {
+      dayShifts
+        .filter((s) => s.clinic === "kawanishi")
+        .forEach((s) => {
+          const mem = members.find((m) => m.id === s.member_id);
+          const sid = mem ? nameToStaff.get((mem.name || "").trim()) : undefined;
+          if (!sid) return;
+          kawa.starts.forEach((cs) => {
+            op.push({ date: ds, staff_id: sid, service_id: kawa.id, start_min: cs, end_min: cs + kawa.dur, source: "shift" });
+          });
+        });
     }
     return { cl, op };
   }, [members, nameToStaff, staffSchedules, bhSpan, kawa]);

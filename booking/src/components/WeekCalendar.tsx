@@ -50,6 +50,7 @@ interface Props {
   businessHours?: BusinessHours[]; // 医院の営業時間（曜日ごと）
   restrictToBusinessHours?: boolean; // true=営業時間内のみ予約可（パーソナル用。時間外は×）
   openingOnly?: boolean; // true=解放枠がある日だけ予約可（川西院用。基本休診）
+  openingServiceIds?: string[]; // 解放制カテゴリー(川西)の全サービスID。解放枠の判定をメニュー横断で共有するため
   kawanishiDates?: string[]; // 川西整体院が開いている日（担当が川西へ＝茨木は休診）。列見出しに「川西院」表示
   selected: { date: string; startMin: number } | null;
   onSelect: (date: string, startMin: number) => void;
@@ -90,6 +91,7 @@ export default function WeekCalendar({
   businessHours = [],
   restrictToBusinessHours = false,
   openingOnly = false,
+  openingServiceIds,
   kawanishiDates,
   selected,
   onSelect,
@@ -127,23 +129,35 @@ export default function WeekCalendar({
     [weekStart]
   );
 
+  // 解放制(川西)の判定に使うサービスID集合。メニュー(初めて/施術50等)が違っても
+  // 同カテゴリーの解放枠を共有する。未指定なら自メニューのみ。
+  const kawaIdSet = useMemo(
+    () => new Set(openingServiceIds && openingServiceIds.length ? openingServiceIds : [serviceId]),
+    [openingServiceIds, serviceId]
+  );
+  // 川西解放枠か（解放制メニューの枠）。担当別(staff_id)に紐づく。
+  const isKawaOpening = (o: Opening) => kawaIdSet.has(o.service_id ?? "");
+
   const rows = useMemo(() => {
     // 時間外予約は勤務時間ではなく、固定の夜枠だけを行にする
     if (afterHours) return [...(afterHoursStarts ?? [])].sort((a, b) => a - b);
-    // 解放制(川西など)：勤務時間ではなく解放枠の範囲を60分単位で（毎正時スタート）
+    // 解放制(川西など)：勤務時間ではなく解放枠の範囲を60分単位で（毎正時スタート）。担当別。
     if (openingOnly) {
-      const opens = openings.filter((o) => o.service_id === serviceId);
+      const opens = openings.filter((o) => kawaIdSet.has(o.service_id ?? "") && o.staff_id === staffId);
       if (opens.length === 0) return [];
       return timeRows(opens.map((o) => ({ start_min: o.start_min, end_min: o.end_min })), 60);
     }
-    // 臨時開放枠(openings)が通常シフトの範囲外（例：9:00に開けた）でも行を出せるよう範囲に含める
-    const opens = openings.filter((o) => (isClass ? o.service_id === serviceId : o.staff_id === staffId));
+    // 臨時開放枠(openings)が通常シフトの範囲外（例：9:00に開けた）でも行を出せるよう範囲に含める。
+    // 川西解放枠(service_idが川西)は茨木の勤務枠に混ぜない。
+    const opens = openings.filter((o) =>
+      isClass ? o.service_id === serviceId : o.staff_id === staffId && !kawaIdSet.has(o.service_id ?? "")
+    );
     const combined = [
       ...schedules.map((s) => ({ start_min: s.start_min, end_min: s.end_min })),
       ...opens.map((o) => ({ start_min: o.start_min, end_min: o.end_min })),
     ];
     return timeRows(combined, slotUnit);
-  }, [afterHours, afterHoursStarts, openingOnly, schedules, openings, slotUnit, isClass, serviceId, staffId]);
+  }, [afterHours, afterHoursStarts, openingOnly, schedules, openings, slotUnit, isClass, serviceId, staffId, kawaIdSet]);
 
   const grid = useMemo(() => {
     const now = new Date();
@@ -156,7 +170,7 @@ export default function WeekCalendar({
       // 臨時開放枠（当該担当者・当日）を勤務枠として追加
       const dayOpenings =
         !isClass && !afterHours
-          ? openings.filter((o) => o.date === dateStr && o.staff_id === staffId)
+          ? openings.filter((o) => o.date === dateStr && o.staff_id === staffId && !isKawaOpening(o))
           : [];
       const daySchedules = dayOpenings.length
         ? [
@@ -245,8 +259,11 @@ export default function WeekCalendar({
         // 解放制(川西など)：解放枠がある日・時間だけ予約可。前後の予約と10分あける（詰めて効率よく）。
         if (openingOnly) {
           const dur = serviceSteps.reduce((sum, s) => sum + s.duration_min, 0);
+          // 川西：同カテゴリーの解放枠を共有しつつ、担当別(staff_id)で判定。
           const opened = openings.some(
-            (o) => o.service_id === serviceId && o.date === dateStr && o.start_min <= t && o.end_min >= t + dur
+            (o) =>
+              isKawaOpening(o) && o.staff_id === staffId &&
+              o.date === dateStr && o.start_min <= t && o.end_min >= t + dur
           );
           if (!opened) return { kind: "off" };
           const closed = dayClosures.some(
@@ -342,7 +359,7 @@ export default function WeekCalendar({
             const dur = serviceSteps.reduce((sum, s) => sum + s.duration_min, 0);
             const opened = openings.some(
               (o) =>
-                o.service_id === serviceId &&
+                isKawaOpening(o) && o.staff_id === staffId &&
                 o.date === dateStr &&
                 o.start_min <= t &&
                 o.end_min >= t + dur
@@ -392,6 +409,7 @@ export default function WeekCalendar({
     ahLastEndMin,
     excludeApptId,
     roomBusyByDate,
+    kawaIdSet,
   ]);
 
   // 川西院が開いている日＝担当が川西へ行くため茨木は予約不可。

@@ -415,10 +415,12 @@ export default function BookingWizard() {
   }, [mainServices]);
   // 川西整体院メニューが開放されている日＝担当（阿部）が川西へ行くため茨木は休診。
   // 茨木側カレンダーの列見出しに「川西院」と出して、休診理由が分かるようにする。
+  const kawaServiceIds = useMemo(
+    () => services.filter((s) => s.category === "川西整体院").map((s) => s.id),
+    [services]
+  );
   const kawanishiOpenDates = useMemo(() => {
-    const kawaIds = new Set(
-      services.filter((s) => s.category === "川西整体院").map((s) => s.id)
-    );
+    const kawaIds = new Set(kawaServiceIds);
     if (kawaIds.size === 0) return [];
     return Array.from(
       new Set(
@@ -427,7 +429,7 @@ export default function BookingWizard() {
           .map((o) => o.date)
       )
     );
-  }, [services, openings]);
+  }, [kawaServiceIds, openings]);
   const shownServices = useMemo(() => {
     const base =
       category === "all"
@@ -1528,6 +1530,7 @@ export default function BookingWizard() {
               businessHours={businessHours}
               restrictToBusinessHours={isPersonal}
               openingOnly={service.category === "川西整体院"}
+              openingServiceIds={kawaServiceIds}
               kawanishiDates={service.category === "川西整体院" ? undefined : kawanishiOpenDates}
               selected={selected}
               onSelect={onSelectSlot}
