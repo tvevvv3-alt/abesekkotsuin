@@ -156,7 +156,10 @@ export default function HistoryBoard() {
                   {isMoved && detailText.includes("→") ? (
                     <span className="flex w-[5.25rem] shrink-0 flex-col whitespace-nowrap text-[12px] leading-tight tabnum text-slate-500" title={detailText}>
                       <span className="truncate">{detailText.slice(0, detailText.indexOf("→")).trim()}</span>
-                      <span className="truncate">→ {detailText.slice(detailText.indexOf("→") + 1).trim()}</span>
+                      <span className="relative truncate">
+                        <span className="absolute -left-3.5 text-slate-400">↪︎</span>
+                        {detailText.slice(detailText.indexOf("→") + 1).trim()}
+                      </span>
                     </span>
                   ) : (
                     <span className="w-[5.25rem] shrink-0 overflow-hidden truncate whitespace-nowrap text-[12px] tabnum text-slate-500" title={detailText}>
