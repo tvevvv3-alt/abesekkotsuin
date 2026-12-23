@@ -124,7 +124,6 @@ export default function HistoryBoard() {
               // 左の印: キャンセル=赤□ / 変更=グレー□ / それ以外は担当の色○（体幹教室=オレンジ）
               const isMoved = l.action === "moved";
               const isCancelled = l.action === "cancelled";
-              const isSquare = isMoved || isCancelled;
               const dotColor = isCancelled ? "#ef4444"
                 : isMoved ? "#94a3b8"
                 : isTaikan ? "#f97316"
@@ -135,8 +134,12 @@ export default function HistoryBoard() {
                 : (staffColor(staffName) || st?.color || "#94a3b8");
               return (
                 <li key={l.id} className="flex items-center gap-1.5 px-2.5 py-2">
-                  {/* 状態: キャンセル=赤□ / 変更=グレー□ / 予約=担当の色○（阿部青・澁谷緑・萩原紫・林黄・体幹教室橙 …） */}
-                  <span className={`shrink-0 inline-block h-3 w-3 ${isSquare ? "rounded-[3px]" : "rounded-full"}`} style={{ backgroundColor: dotColor }} title={`${m.label}${staffName ? " / " + staffName : ""}`} aria-label={`${m.label}${staffName ? " / " + staffName : ""}`} />
+                  {/* 状態: 変更=折り返し矢印↪︎ / キャンセル=赤□ / 予約=担当の色○（阿部青・澁谷緑・萩原紫・林黄・体幹教室橙 …） */}
+                  {isMoved ? (
+                    <span className="inline-flex h-4 w-3 shrink-0 items-center justify-center text-[15px] leading-none text-slate-400" title={`${m.label}${staffName ? " / " + staffName : ""}`} aria-label={`${m.label}${staffName ? " / " + staffName : ""}`}>↪︎</span>
+                  ) : (
+                    <span className={`shrink-0 inline-block h-3 w-3 ${isCancelled ? "rounded-[3px]" : "rounded-full"}`} style={{ backgroundColor: dotColor }} title={`${m.label}${staffName ? " / " + staffName : ""}`} aria-label={`${m.label}${staffName ? " / " + staffName : ""}`} />
+                  )}
                   {/* 名前（列を固定して整列・LINE友だちは押すと送信） */}
                   {canLine ? (
                     <button
@@ -156,10 +159,7 @@ export default function HistoryBoard() {
                   {isMoved && detailText.includes("→") ? (
                     <span className="flex w-[5.25rem] shrink-0 flex-col whitespace-nowrap text-[12px] leading-tight tabnum text-slate-500" title={detailText}>
                       <span className="truncate">{detailText.slice(0, detailText.indexOf("→")).trim()}</span>
-                      <span className="relative truncate">
-                        <span className="absolute -left-3.5 text-slate-400">↪︎</span>
-                        {detailText.slice(detailText.indexOf("→") + 1).trim()}
-                      </span>
+                      <span className="truncate">{detailText.slice(detailText.indexOf("→") + 1).trim()}</span>
                     </span>
                   ) : (
                     <span className="w-[5.25rem] shrink-0 overflow-hidden truncate whitespace-nowrap text-[12px] tabnum text-slate-500" title={detailText}>
