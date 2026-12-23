@@ -136,7 +136,7 @@ export default function HistoryBoard() {
                 <li key={l.id} className="flex items-center gap-1.5 px-2.5 py-2">
                   {/* 状態: 変更=折り返し矢印↪︎ / キャンセル=赤□ / 予約=担当の色○（阿部青・澁谷緑・萩原紫・林黄・体幹教室橙 …） */}
                   {isMoved ? (
-                    <span className="inline-flex h-4 w-3 shrink-0 items-center justify-center text-[15px] leading-none text-slate-400" title={`${m.label}${staffName ? " / " + staffName : ""}`} aria-label={`${m.label}${staffName ? " / " + staffName : ""}`}>↪︎</span>
+                    <span className="inline-flex h-4 w-3 shrink-0 items-center justify-center text-[15px] leading-none text-slate-800" title={`${m.label}${staffName ? " / " + staffName : ""}`} aria-label={`${m.label}${staffName ? " / " + staffName : ""}`}>↪︎</span>
                   ) : (
                     <span className={`shrink-0 inline-block h-3 w-3 ${isCancelled ? "rounded-[3px]" : "rounded-full"}`} style={{ backgroundColor: dotColor }} title={`${m.label}${staffName ? " / " + staffName : ""}`} aria-label={`${m.label}${staffName ? " / " + staffName : ""}`} />
                   )}
