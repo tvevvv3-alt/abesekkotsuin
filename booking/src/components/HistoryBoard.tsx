@@ -151,14 +151,18 @@ export default function HistoryBoard() {
                   ) : (
                     <span className="w-20 shrink-0 truncate text-sm font-bold text-slate-800">{l.patient_name || "（未登録）"}</span>
                   )}
-                  {/* 予約日時。変更行は「15:30 → 16:00」等で長くなるため自然な幅にし、
-                      通常行は列を固定して整列。はみ出してメニューに重ならないようガード。 */}
-                  <span
-                    className={`${isMoved ? "shrink-0" : "w-[5.25rem] shrink-0 overflow-hidden truncate"} whitespace-nowrap text-[12px] tabnum text-slate-500`}
-                    title={detailText}
-                  >
-                    {detailText}
-                  </span>
+                  {/* 予約日時。列は固定幅で整列。変更行は「12/24 15:30」「→ 16:00」の
+                      2段表示にして、横幅を取らずメニューも見えるようにする。 */}
+                  {isMoved && detailText.includes("→") ? (
+                    <span className="flex w-[5.25rem] shrink-0 flex-col whitespace-nowrap text-[12px] leading-tight tabnum text-slate-500" title={detailText}>
+                      <span className="truncate">{detailText.slice(0, detailText.indexOf("→")).trim()}</span>
+                      <span className="truncate">→ {detailText.slice(detailText.indexOf("→") + 1).trim()}</span>
+                    </span>
+                  ) : (
+                    <span className="w-[5.25rem] shrink-0 overflow-hidden truncate whitespace-nowrap text-[12px] tabnum text-slate-500" title={detailText}>
+                      {detailText}
+                    </span>
+                  )}
                   {/* オプション通電マーク ＋ メニュー */}
                   <span className="flex min-w-0 flex-1 items-center gap-1">
                     {parentTsuden && (
