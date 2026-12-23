@@ -151,8 +151,14 @@ export default function HistoryBoard() {
                   ) : (
                     <span className="w-20 shrink-0 truncate text-sm font-bold text-slate-800">{l.patient_name || "（未登録）"}</span>
                   )}
-                  {/* 予約日時（列を固定） */}
-                  <span className="w-[5.25rem] shrink-0 whitespace-nowrap text-[12px] tabnum text-slate-500">{detailText}</span>
+                  {/* 予約日時。変更行は「15:30 → 16:00」等で長くなるため自然な幅にし、
+                      通常行は列を固定して整列。はみ出してメニューに重ならないようガード。 */}
+                  <span
+                    className={`${isMoved ? "shrink-0" : "w-[5.25rem] shrink-0 overflow-hidden truncate"} whitespace-nowrap text-[12px] tabnum text-slate-500`}
+                    title={detailText}
+                  >
+                    {detailText}
+                  </span>
                   {/* オプション通電マーク ＋ メニュー */}
                   <span className="flex min-w-0 flex-1 items-center gap-1">
                     {parentTsuden && (
