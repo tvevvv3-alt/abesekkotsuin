@@ -117,6 +117,9 @@ export default function SalesBoard() {
   }, []);
   const [staff, setStaff] = useState<Staff[]>([]);
   const [kawa, setKawa] = useState<{ id: string; name: string; color: string } | null>(null);
+  // 川西整体院カテゴリーの全サービスID（初めての方/施術50/施術30…）。
+  // 川西は複数メニューあるので、売上・集計はカテゴリー全体で判定する。
+  const [kawaIds, setKawaIds] = useState<Set<string>>(new Set());
   const [taikan, setTaikan] = useState<{ id: string; name: string; color: string } | null>(null);
   const [appts, setAppts] = useState<Appt[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
@@ -188,8 +191,12 @@ export default function SalesBoard() {
       const t: Record<string, number> = {};
       vis.forEach((s) => (t[s.id] = (s as unknown as { sales_target?: number }).sales_target ?? 0));
       setTargets(t);
-      const kw = sv.find((s) => s.category === "川西整体院");
-      if (kw) setKawa({ id: kw.id, name: kw.name, color: KAWANISHI_COLOR });
+      const kwList = sv.filter((s) => s.category === "川西整体院");
+      if (kwList.length) {
+        // 代表ID(=仮想担当「川西院」のバケットID)は先頭、名前は固定で「川西院」。
+        setKawa({ id: kwList[0].id, name: "川西院", color: KAWANISHI_COLOR });
+        setKawaIds(new Set(kwList.map((s) => s.id)));
+      }
       const tk = sv.find((s) => s.category === "体幹教室" || (s.capacity ?? 0) > 1);
       if (tk) setTaikan({ id: tk.id, name: "体幹教室", color: TAIKAN_COLOR });
       const { data: prod } = await supabase.from("products").select("id, name, cost");
@@ -373,11 +380,11 @@ export default function SalesBoard() {
   // 川西→川西整体院、体幹教室→体幹教室に担当を自動割当
   const defStaffId = useCallback(
     (a: Appt) => {
-      if (kawa && a.service_id === kawa.id) return kawa.id;
+      if (kawa && kawaIds.has(a.service_id ?? "")) return kawa.id;
       if (taikan && a.service_id === taikan.id) return taikan.id;
       return a.staff_id;
     },
-    [kawa, taikan]
+    [kawa, kawaIds, taikan]
   );
 
   // --- 予約行の編集（担当・自費・合計額・負担額） ---
@@ -618,7 +625,7 @@ export default function SalesBoard() {
     return age != null && age <= options.student_max_age;
   };
   const suggestSelf = (a: Appt): number => {
-    if (kawa && a.service_id === kawa.id) return 0; // 川西は別料金
+    if (kawa && kawaIds.has(a.service_id ?? "")) return 0; // 川西は別料金
     if (isClassAppt(a)) return options.taikan_price; // 体幹教室は1回料金
     const staffId = a.staff_id;
     if (!staffId || !prices[staffId]) return 0;
@@ -633,7 +640,7 @@ export default function SalesBoard() {
   // 当日の予約に、まだ自費が入っていない行だけ自動入力（既入力は上書きしない）
   async function autofillSelf() {
     const rows = dayRows.filter((a) => {
-      if (kawa && a.service_id === kawa.id) return false;
+      if (kawa && kawaIds.has(a.service_id ?? "")) return false;
       const s = saleByAppt[a.id];
       return !(s && s.selfpay > 0);
     });
@@ -1174,7 +1181,7 @@ export default function SalesBoard() {
     // 件数・新患（予約ベース／新患は当月内で初めて出た氏名を目安に。川西は本院レセコンから除外）
     const seen = new Set<string>();
     [...appts]
-      .filter((a) => !(kawa && a.service_id === kawa.id))
+      .filter((a) => !(kawa && kawaIds.has(a.service_id ?? "")))
       .sort((a, b) => a.date.localeCompare(b.date) || a.start_min - b.start_min)
       .forEach((a) => {
         const e = get(a.date);
@@ -1200,7 +1207,7 @@ export default function SalesBoard() {
       else e.ho4 += s.selfpay; // 物販・その他のみ
     });
     return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-  }, [appts, sales, bucket, kawa, taikan, isOrphanDup, isCancelledSale]);
+  }, [appts, sales, bucket, kawa, kawaIds, taikan, isOrphanDup, isCancelledSale]);
   const monthSum = useMemo(
     () =>
       monthDaily.reduce(
@@ -1760,7 +1767,7 @@ export default function SalesBoard() {
                                 <span title={a.note} className="shrink-0 rounded bg-amber-500 px-1 py-0.5 text-[9px] font-bold leading-none text-white">親+通電 ¥1,500</span>
                               )}
                               <span className="text-[10px] text-slate-400">{minToLabel(a.start_min)}</span>
-                              {!(kawa && a.service_id === kawa.id) && (
+                              {!(kawa && kawaIds.has(a.service_id ?? "")) && (
                                 <>
                                   <button onClick={() => setGaku((m) => ({ ...m, [a.id]: !isStudentAppt(a) }))}
                                     className={`rounded border px-1 py-0.5 text-[9px] font-bold ${isStudentAppt(a) ? "border-sky-300 bg-sky-50 text-sky-600" : "border-slate-200 text-slate-400"}`}>
