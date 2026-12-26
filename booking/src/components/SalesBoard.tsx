@@ -124,7 +124,7 @@ export default function SalesBoard() {
   const [appts, setAppts] = useState<Appt[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
   // 物販の商品マスタ（原価をIDや商品名から引く用）
-  const [products, setProducts] = useState<{ id: string; name: string; cost: number }[]>([]);
+  const [products, setProducts] = useState<{ id: string; name: string; cost: number; price?: number; sort_order?: number; active?: boolean }[]>([]);
   const salesRef = useRef(sales);
   salesRef.current = sales;
   const [targets, setTargets] = useState<Record<string, number>>({});
@@ -199,8 +199,8 @@ export default function SalesBoard() {
       }
       const tk = sv.find((s) => s.category === "体幹教室" || (s.capacity ?? 0) > 1);
       if (tk) setTaikan({ id: tk.id, name: "体幹教室", color: TAIKAN_COLOR });
-      const { data: prod } = await supabase.from("products").select("id, name, cost");
-      setProducts((prod as { id: string; name: string; cost: number }[] | null) ?? []);
+      const { data: prod } = await supabase.from("products").select("id, name, cost, price, sort_order, active").order("sort_order");
+      setProducts((prod as { id: string; name: string; cost: number; price?: number; sort_order?: number; active?: boolean }[] | null) ?? []);
       const { data: cfg } = await supabase.from("settings").select("clinic_sales_target, self_options").eq("id", 1).maybeSingle();
       if (cfg) {
         setClinicTarget((cfg as { clinic_sales_target?: number }).clinic_sales_target || 4_000_000);
@@ -842,10 +842,24 @@ export default function SalesBoard() {
   // 物販の実効原価：手入力(cost>0)優先、無ければ商品ID→商品名でマスタから引く（物販ページと同じ）
   const prodById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const prodByName = useMemo(() => {
-    const m = new Map<string, { cost: number }>();
-    products.forEach((p) => { const k = (p.name || "").trim(); if (k) m.set(k, { cost: p.cost }); });
+    const m = new Map<string, { cost: number; price: number }>();
+    products.forEach((p) => { const k = (p.name || "").trim(); if (k) m.set(k, { cost: p.cost, price: p.price ?? 0 }); });
     return m;
   }, [products]);
+  // 物販の商品名を選び直したら、販売価格が未入力ならマスタの価格を自動セットして保存。
+  const onManualNameBlur = useCallback((id: string) => {
+    const s = salesRef.current.find((x) => x.id === id);
+    if (!s) return;
+    const p = prodByName.get((s.patient_name ?? "").trim());
+    const nextSelf = p && p.price > 0 && !(s.selfpay > 0) ? p.price : s.selfpay;
+    if (nextSelf !== s.selfpay) setManualLocal(id, { selfpay: nextSelf });
+    // 状態更新の非同期を待たず、確定値で保存
+    void supabase
+      .from("sales")
+      .update({ staff_id: s.staff_id, patient_name: s.patient_name, retail_buyer: s.retail_buyer ?? null, selfpay: nextSelf, insurance: s.insurance, burden: s.burden, cost: s.cost ?? 0, retail: s.retail ?? false })
+      .eq("id", id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prodByName, supabase]);
   const retailCostOf = useCallback((s: Sale) => {
     if ((s.cost ?? 0) > 0) return s.cost ?? 0;
     const byId = s.product_id ? prodById.get(s.product_id) : undefined;
@@ -1693,6 +1707,12 @@ export default function SalesBoard() {
       ) : (
         /* ===== 日別入力 ===== */
         <div>
+          {/* 物販の商品名サジェスト（選択式・手入力も可） */}
+          <datalist id="sales-product-names">
+            {products
+              .filter((p) => p.active !== false && (p.name || "").trim())
+              .map((p) => <option key={p.id} value={p.name} />)}
+          </datalist>
           <div className="mb-1 flex flex-wrap items-center gap-2">
             <span className="text-sm font-bold text-slate-700">{d.getMonth() + 1}/{d.getDate()}（{WEEKDAY_LABELS[d.getDay()]}）</span>
             {focusStaff && (
@@ -1831,7 +1851,7 @@ export default function SalesBoard() {
                           </td>
                           <td className="px-2 py-0.5">
                             <div className="flex flex-col gap-0.5">
-                              <input value={m.patient_name ?? ""} placeholder="商品名" onChange={(e) => setManualLocal(m.id, { patient_name: e.target.value })} onBlur={() => persistManual(m.id)}
+                              <input value={m.patient_name ?? ""} placeholder="商品名" list="sales-product-names" onChange={(e) => setManualLocal(m.id, { patient_name: e.target.value })} onBlur={() => onManualNameBlur(m.id)}
                                 className="w-28 rounded border border-slate-300 px-1 py-0.5 text-[13px]" />
                               <input value={m.retail_buyer ?? ""} placeholder="購入者" onChange={(e) => setManualLocal(m.id, { retail_buyer: e.target.value })} onBlur={() => persistManual(m.id)}
                                 className="w-28 rounded border border-slate-200 px-1 py-0.5 text-[11px] text-slate-600" />
