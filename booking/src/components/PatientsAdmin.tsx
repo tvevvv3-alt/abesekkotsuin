@@ -77,14 +77,11 @@ export default function PatientsAdmin() {
     setError(null);
     try {
       if (editing === "new") {
-        const { count } = await supabase.from("patients").select("id", { count: "exact", head: true });
-        const num = "B" + String((count ?? 0) + 1).padStart(5, "0");
-        const { error } = await supabase.from("patients").insert({
-          patient_number: num,
-          name: f.name.trim(),
-          name_kana: f.name_kana.trim() || null,
-          birth_date: f.birth_date || null,
-          phone: f.phone.trim() || null,
+        const { error } = await supabase.rpc("create_patient", {
+          p_name: f.name.trim(),
+          p_name_kana: f.name_kana.trim() || null,
+          p_birth_date: f.birth_date || null,
+          p_phone: f.phone.trim() || null,
         });
         if (error) throw new Error(error.message);
       } else if (editing) {

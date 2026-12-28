@@ -83,10 +83,21 @@ begin
   end if;
 
   if v_patient is null then
-    select 'B' || lpad((count(*) + 1)::text, 5, '0') into v_num from patients;
-    insert into patients (patient_number, name, name_kana, birth_date, phone)
-    values (v_num, p_name, p_name_kana, p_birth_date, p_phone)
-    returning id into v_patient;
+    -- 患者番号は「既存の最大番号+1」で採番（削除で歯抜けでも衝突しない）。同時採番の衝突時は取り直して再試行。
+    loop
+      select 'B' || lpad((coalesce(max((regexp_replace(patient_number, '[^0-9]', '', 'g'))::int), 0) + 1)::text, 5, '0')
+        into v_num
+        from patients
+        where patient_number ~ '^B[0-9]+$';
+      begin
+        insert into patients (patient_number, name, name_kana, birth_date, phone)
+        values (v_num, p_name, p_name_kana, p_birth_date, p_phone)
+        returning id into v_patient;
+        exit;
+      exception when unique_violation then
+        -- 衝突したら最大値+1で取り直し
+      end;
+    end loop;
   else
     update patients set
       name = coalesce(nullif(trim(p_name), ''), name),

@@ -60,15 +60,14 @@ async function resolvePatientForBlank(admin: NonNullable<ReturnType<typeof creat
     const hit = (data ?? []).find((p) => normName(p.name) === normName(name));
     if (hit) return { id: hit.id as string };
   }
-  const { count } = await admin.from("patients").select("id", { count: "exact", head: true });
-  const num = "B" + String((count ?? 0) + 1).padStart(5, "0");
-  const { data, error } = await admin
-    .from("patients")
-    .insert({ patient_number: num, name: normName(name), name_kana: normName(kana) || null, birth_date: birth || null, phone: phone || null })
-    .select("id")
-    .single();
+  const { data, error } = await admin.rpc("create_patient", {
+    p_name: normName(name),
+    p_name_kana: normName(kana) || null,
+    p_birth_date: birth || null,
+    p_phone: phone || null,
+  });
   if (error || !data) return { error: error?.message || "patient" };
-  return { id: data.id as string };
+  return { id: data as string };
 }
 
 async function notifyApplication(admin: NonNullable<ReturnType<typeof createAdminClient>>, patientId: string, answers: QValue) {

@@ -68,16 +68,15 @@ async function resolvePatientForBlank(admin: NonNullable<ReturnType<typeof creat
     if (hit) return { id: hit.id as string };
   }
 
-  // 無ければ新規登録（B + 通し番号。管理画面の新規登録と同じ方式）
-  const { count } = await admin.from("patients").select("id", { count: "exact", head: true });
-  const num = "B" + String((count ?? 0) + 1).padStart(5, "0");
-  const { data, error } = await admin
-    .from("patients")
-    .insert({ patient_number: num, name: normName(name), name_kana: normName(kana) || null, birth_date: birth || null, phone: phone || null })
-    .select("id")
-    .single();
+  // 無ければ新規登録（採番は共通関数で最大番号+1・衝突時リトライ）
+  const { data, error } = await admin.rpc("create_patient", {
+    p_name: normName(name),
+    p_name_kana: normName(kana) || null,
+    p_birth_date: birth || null,
+    p_phone: phone || null,
+  });
   if (error || !data) return { error: error?.message || "patient" };
-  return { id: data.id as string };
+  return { id: data as string };
 }
 
 // 問診票が届いたらスタッフ端末へプッシュ通知

@@ -1286,17 +1286,16 @@ function AddPatientModal({
     if (!nm) { setErr("お名前を入力してください"); return; }
     setBusy(true);
     setErr(null);
-    // 患者番号を採番（B + 通し番号。book_appointment と同じ方式）
-    const { count } = await supabase.from("patients").select("id", { count: "exact", head: true });
-    const num = "B" + String((count ?? 0) + 1).padStart(5, "0");
-    const { data, error } = await supabase
-      .from("patients")
-      .insert({ patient_number: num, name: nm, name_kana: kana.replace(/[\s　]/g, "").trim() || null, birth_date: birth || null, phone: phone.trim() || null })
-      .select("id")
-      .single();
+    // 患者番号の採番＋登録は共通関数（最大番号+1・衝突時リトライ）で安全に行う
+    const { data, error } = await supabase.rpc("create_patient", {
+      p_name: nm,
+      p_name_kana: kana.replace(/[\s　]/g, "").trim() || null,
+      p_birth_date: birth || null,
+      p_phone: phone.trim() || null,
+    });
     setBusy(false);
     if (error || !data) { setErr("登録に失敗しました：" + (error?.message || "?")); return; }
-    onAdded((data as { id: string }).id);
+    onAdded(data as string);
   }
 
   return (
