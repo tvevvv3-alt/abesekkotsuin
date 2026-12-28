@@ -1,9 +1,12 @@
--- 患者の名寄せを堅牢化：電話番号を「数字だけ」で照合する。
---  これまでは phone = p_phone の完全一致だったため、スマホ予約(本人)とPC予約(受付)で
---  電話の表記が違う（090-1234-5678 / 09012345678 等）と別患者＝別カルテになっていた。
---  数字だけに正規化して比較し、氏名（スペース差は無視）も一致する場合に同一人物とみなす。
---  ※ 親子・兄弟（同じ電話・別氏名）は従来どおり別患者。
+-- 患者の名寄せを堅牢化：電話番号を「数字だけ」で照合＋氏名一致。
+--  ※ 本番の book_appointment は 13引数版(p_after_hours, p_parent_tsuden 付き)。
+--    以前、誤って 11引数版を作って二重定義になり
+--    「Could not choose the best candidate function」エラーが出たため、
+--    古い 11/12 引数版を削除し、13引数版だけを更新する。
 --  Supabase の SQL Editor で1回実行（再実行しても安全）。
+drop function if exists public.book_appointment(uuid, uuid, date, int, text, text, date, text, text, text, uuid);
+drop function if exists public.book_appointment(uuid, uuid, date, int, text, text, date, text, text, text, uuid, boolean);
+
 create or replace function public.book_appointment(
   p_service_id uuid,
   p_staff_id   uuid,
@@ -15,7 +18,9 @@ create or replace function public.book_appointment(
   p_phone      text default null,
   p_note       text default null,
   p_source     text default 'patient',
-  p_idempotency_key uuid default null
+  p_idempotency_key uuid default null,
+  p_after_hours boolean default false,
+  p_parent_tsuden boolean default false
 ) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
@@ -30,6 +35,9 @@ declare
   v_admin    boolean := (p_source = 'admin');
   v_pdigits  text := regexp_replace(coalesce(p_phone, ''), '[^0-9]', '', 'g');
   step       record;
+  v_eq_hc    uuid;
+  v_hc_used  int;
+  v_hc_cap   int;
 begin
   if p_idempotency_key is not null then
     select id into v_existing from appointments where idempotency_key = p_idempotency_key limit 1;
@@ -41,15 +49,31 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(p_date::text, 0));
 
   v_check := check_booking_availability(
-    p_service_id, p_staff_id, p_date, p_start_min, null, v_admin, v_admin
+    p_service_id, p_staff_id, p_date, p_start_min, null,
+    v_admin, v_admin or p_after_hours
   );
   if not (v_check->>'ok')::boolean then
     return jsonb_build_object('ok', false, 'reason', coalesce(v_check->>'reason', '予約不可'));
   end if;
   v_end := (v_check->>'end_min')::int;
 
-  -- 名寄せ：電話番号を「数字だけ」で比較し（10桁以上のときだけ照合）、
-  -- かつ氏名（スペース差は無視）が一致する患者を同一人物とみなす。
+  if p_parent_tsuden then
+    select id into v_eq_hc from equipment where name = '全身通電' limit 1;
+    if v_eq_hc is not null then
+      select coalesce(sum(a.headcount), 0) into v_hc_used
+      from appointment_steps a
+      join appointments ap on ap.id = a.appointment_id and ap.status = 'booked'
+      where a.equipment_id = v_eq_hc
+        and a.date = p_date
+        and a.start_min < p_start_min + 20 and a.end_min > p_start_min;
+      select capacity into v_hc_cap from equipment where id = v_eq_hc;
+      if v_hc_used + 1 > coalesce(v_hc_cap, 1) then
+        return jsonb_build_object('ok', false, 'reason', 'denden_full');
+      end if;
+    end if;
+  end if;
+
+  -- 名寄せ：電話を数字だけで比較（10桁以上）＋氏名一致（スペース差は無視）
   if length(v_pdigits) >= 10 then
     select id into v_patient from patients
      where regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g') = v_pdigits
@@ -105,7 +129,18 @@ begin
     v_cursor := v_cursor + step.duration_min;
   end loop;
 
+  if p_parent_tsuden and v_eq_hc is not null then
+    insert into appointment_steps
+      (appointment_id, step_order, name, date, start_min, end_min,
+       uses_staff, staff_id, equipment_id, service_id, headcount)
+    values
+      (v_appt, 99, '全身通電(保護者)', p_date, p_start_min, p_start_min + 20,
+       false, null, v_eq_hc, p_service_id, 1);
+  end if;
+
   return jsonb_build_object('ok', true, 'appointment_id', v_appt, 'patient_id', v_patient);
 end; $$;
 
-grant execute on function public.book_appointment(uuid, uuid, date, int, text, text, date, text, text, text, uuid) to anon, authenticated;
+grant execute on function public.book_appointment(uuid, uuid, date, int, text, text, date, text, text, text, uuid, boolean, boolean) to anon, authenticated;
+
+notify pgrst, 'reload schema';
