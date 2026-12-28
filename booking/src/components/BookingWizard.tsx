@@ -1603,11 +1603,11 @@ export default function BookingWizard() {
           {/* 日時を選ぶと中央にモーダルで確認 */}
           {selected && (
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+              className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4"
               onClick={closeConfirm}
             >
               <div
-                className="w-full max-w-xs rounded-2xl bg-white p-5 shadow-2xl"
+                className="my-auto w-full max-w-xs rounded-2xl bg-white p-5 shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="mb-4 flex items-center justify-between">
