@@ -50,17 +50,8 @@ async function resolvePatientForBlank(admin: NonNullable<ReturnType<typeof creat
   const birth = getStr(answers, "birth");
   const phone = getStr(answers, "phone");
   if (!normName(name)) return { error: "noname" };
-  if (birth) {
-    const { data } = await admin.from("patients").select("id, name").eq("birth_date", birth);
-    const hit = (data ?? []).find((p) => normName(p.name) === normName(name));
-    if (hit) return { id: hit.id as string };
-  }
-  if (phone) {
-    const { data } = await admin.from("patients").select("id, name").eq("phone", phone);
-    const hit = (data ?? []).find((p) => normName(p.name) === normName(name));
-    if (hit) return { id: hit.id as string };
-  }
-  const { data, error } = await admin.rpc("create_patient", {
+  // 氏名のみで名寄せ（電話は任意）。既存があれば再利用、無ければ新規登録。
+  const { data, error } = await admin.rpc("find_or_create_patient", {
     p_name: normName(name),
     p_name_kana: normName(kana) || null,
     p_birth_date: birth || null,
